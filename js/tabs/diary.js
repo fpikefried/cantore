@@ -67,22 +67,42 @@ function preview(blob) {
   $('record-status').textContent = 'Take ready. Save to keep it.';
 }
 
+const FILE_TIP = 'You can also record in your voice memo app and add the file here.';
+
+// Explains, in plain words, why recording could not start.
+function recordingProblem(error) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return `This browser cannot record. If you opened Cantore inside another app, open it in Safari or Chrome instead. ${FILE_TIP}`;
+  }
+  const reasons = {
+    NotAllowedError:
+      'The microphone is blocked. Allow it for this site in your browser settings, and for the browser in your phone settings.',
+    NotFoundError: 'No microphone was found.',
+    NotReadableError: 'The microphone is being used by another app or a call. Close it and try again.',
+  };
+  return `${reasons[error.name] || `Recording could not start (${error.name}).`} ${FILE_TIP}`;
+}
+
 async function startRecording(button) {
   button.disabled = true; // stops a second press while the browser asks for permission
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (!button.isConnected) return stream.getTracks().forEach(track => track.stop()); // left the tab meanwhile
+    // No format or quality is requested: each phone and browser uses the one it supports best.
+    const active = new MediaRecorder(stream);
     const chunks = [];
-    const active = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
-    active.ondataavailable = e => chunks.push(e.data);
+    active.ondataavailable = e => e.data.size && chunks.push(e.data);
     active.finished = new Promise(resolve => {
       active.onstop = () => {
+        if (recorder !== active) return; // already finished
         stream.getTracks().forEach(track => track.stop());
         recorder = null;
         if (button.isConnected) {
           button.textContent = '● Record a take';
-          preview(new Blob(chunks, { type: active.mimeType }));
+          // Phones need the audio type stated, or they may refuse to play it.
+          if (chunks.length) preview(new Blob(chunks, { type: chunks[0].type || active.mimeType || 'audio/mp4' }));
+          else $('record-status').textContent = `No sound was captured. Please try again. ${FILE_TIP}`;
         }
         resolve();
       };
@@ -91,11 +111,9 @@ async function startRecording(button) {
     recorder = active;
     button.textContent = '■ Stop recording';
     $('record-status').textContent = 'Recording…';
-  } catch {
+  } catch (error) {
     stream?.getTracks().forEach(track => track.stop());
-    if (button.isConnected) {
-      $('record-status').textContent = 'Recording is not available here. Record in your voice memo app and add the file instead.';
-    }
+    if (button.isConnected) $('record-status').textContent = recordingProblem(error);
   }
   button.disabled = false;
 }
@@ -103,9 +121,11 @@ async function startRecording(button) {
 // Stops recording, if one is running, and waits until the take is ready.
 export async function stopRecording() {
   if (!recorder) return;
-  const { finished } = recorder;
-  if (recorder.state !== 'inactive') recorder.stop();
-  await finished;
+  const active = recorder;
+  if (active.state !== 'inactive') active.stop();
+  // Some iPhones never report that recording has stopped, so finish anyway after a moment.
+  setTimeout(() => active.onstop(), 3000);
+  await active.finished;
 }
 
 async function saveSession() {
