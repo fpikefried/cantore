@@ -1,5 +1,5 @@
 // Diary tab: log a session, record a take, see the chart and past sessions.
-import { $, esc, options, field, today } from '../helpers.js';
+import { $, esc, options, field, today, isMobile } from '../helpers.js';
 import { FEELINGS } from '../choices.js';
 import { data, findPiece, save, render } from '../state.js';
 import { saveTake } from '../recordings.js';
@@ -35,6 +35,12 @@ const pastSession = session => `<div class="card">
   ${session.audio ? `<audio controls data-take="${esc(session.id)}"></audio>` : ''}
 </div>`;
 
+// Recording in the browser is unreliable on phones, so they add a voice memo instead.
+const audioInput = '<input type="file" id="audio-file" accept="audio/*">';
+const audioControls = isMobile
+  ? `<label>Add a voice memo${audioInput}Record it in your voice memo app first. On an iPhone, share the memo and choose Save to Files, then pick it here.</label>`
+  : `<button type="button" id="record">● Record a take</button><label>or add an audio file${audioInput}</label>`;
+
 export function view() {
   take = null;
   const ratings = [5, 4, 3, 2, 1].map(n => [n, `${n} · ${FEELINGS[n]}`]);
@@ -47,10 +53,7 @@ export function view() {
       ${field('Date', `<input id="session-date" type="date" value="${today()}">`)}
     </div>
     ${field('Notes', '<textarea id="session-note" rows="2" placeholder="What worked, what to try next"></textarea>')}
-    <div class="row left gap-top">
-      <button type="button" id="record">● Record a take</button>
-      <label>or add an audio file<input type="file" id="audio-file" accept="audio/*"></label>
-    </div>
+    <div class="row left gap-top">${audioControls}</div>
     <div class="m" id="record-status" aria-live="polite"></div>
     <audio id="take-preview" controls hidden></audio>
     <p class="gap-top"><button class="go">Save to diary</button></p>
@@ -72,11 +75,11 @@ const FILE_TIP = 'You can also record in your voice memo app and add the file he
 // Explains, in plain words, why recording could not start.
 function recordingProblem(error) {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    return `This browser cannot record. If you opened Cantore inside another app, open it in Safari or Chrome instead. ${FILE_TIP}`;
+    return `This browser cannot record. Try the latest Chrome, Safari, Edge or Firefox. ${FILE_TIP}`;
   }
   const reasons = {
     NotAllowedError:
-      'The microphone is blocked. Allow it for this site in your browser settings, and for the browser in your phone settings.',
+      'The microphone is blocked. Allow it for this site in your browser settings, and for the browser in your computer settings.',
     NotFoundError: 'No microphone was found.',
     NotReadableError: 'The microphone is being used by another app or a call. Close it and try again.',
   };
@@ -89,7 +92,7 @@ async function startRecording(button) {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (!button.isConnected) return stream.getTracks().forEach(track => track.stop()); // left the tab meanwhile
-    // No format or quality is requested: each phone and browser uses the one it supports best.
+    // No format or quality is requested: each browser uses the one it supports best.
     const active = new MediaRecorder(stream);
     const chunks = [];
     active.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -100,7 +103,7 @@ async function startRecording(button) {
         recorder = null;
         if (button.isConnected) {
           button.textContent = '● Record a take';
-          // Phones need the audio type stated, or they may refuse to play it.
+          // Safari needs the audio type stated, or it may refuse to play it.
           if (chunks.length) preview(new Blob(chunks, { type: chunks[0].type || active.mimeType || 'audio/mp4' }));
           else $('record-status').textContent = `No sound was captured. Please try again. ${FILE_TIP}`;
         }
@@ -123,7 +126,7 @@ export async function stopRecording() {
   if (!recorder) return;
   const active = recorder;
   if (active.state !== 'inactive') active.stop();
-  // Some iPhones never report that recording has stopped, so finish anyway after a moment.
+  // Safari does not always report that recording has stopped, so finish anyway after a moment.
   setTimeout(() => active.onstop(), 3000);
   await active.finished;
 }

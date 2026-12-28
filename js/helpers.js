@@ -16,6 +16,10 @@ export const options = (items, selected) =>
 
 export const field = (label, control) => `<label>${label}${control}</label>`;
 
+// Phones and tablets. iPads describe themselves as Macs, but Macs have no touch screen.
+export const isMobile =
+  /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
+
 // Today's date where the user is, as YYYY-MM-DD.
 export function today() {
   const now = new Date();
