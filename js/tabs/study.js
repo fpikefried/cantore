@@ -48,7 +48,7 @@ export function view() {
   if (!piece) return '<p>Add a piece in My music first.</p>';
   return `<h2>Study a piece</h2>
   ${piecePicker(piece)}
-  <label class="gap-top"><input type="checkbox" id="from-memory"${fromMemory ? ' checked' : ''}> Practice from memory (translate it back into the song's language)</label>
+  <label class="gap-top"><input type="checkbox" id="from-memory"${fromMemory ? ' checked' : ''}> Practice from memory</label>
   ${fromMemory ? memoryPractice(piece) : studyFields(piece.study)}`;
 }
 
