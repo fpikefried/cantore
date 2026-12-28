@@ -1,5 +1,5 @@
 // Diary tab: log a session, record a take, see the chart and past sessions.
-import { $, esc, options, field, today, isMobile } from '../helpers.js';
+import { $, esc, options, field, dateString, isMobile } from '../helpers.js';
 import { FEELINGS } from '../choices.js';
 import { data, findPiece, save, render } from '../state.js';
 import { saveTake } from '../recordings.js';
@@ -23,17 +23,22 @@ function chart() {
     .join('');
   return `<div class="card">
     <h3>How your voice has felt</h3>
-    <div class="m">Last ${sessions.length} sessions, from 1 (strained) to 5 (easy and resonant)</div>
+    <div class="m">Last ${sessions.length} session${sessions.length === 1 ? '' : 's'}, from 1 (strained) to 5 (easy and resonant).${sessions.some(s => s.sample) ? ' Includes sample sessions.' : ''}</div>
     <svg viewBox="0 -8 400 118" width="100%" role="img" aria-label="Voice rating per session">${bars}</svg>
   </div>`;
 }
 
 const pastSession = session => `<div class="card">
-  <div class="row"><h3>${esc(findPiece(session.piece)?.title || 'Removed piece')}</h3><span class="pill">${FEELINGS[session.feel]}</span></div>
+  <div class="row"><h3>${esc(findPiece(session.piece)?.title || 'Removed piece')}</h3><span>${session.sample ? '<span class="pill">Sample</span> ' : ''}<span class="pill">${FEELINGS[session.feel]}</span></span></div>
   <div class="m">${esc(session.date)} · ${+session.mins} min</div>
   ${session.note ? `<div>${esc(session.note)}</div>` : ''}
   ${session.audio ? `<audio controls data-take="${esc(session.id)}"></audio>` : ''}
 </div>`;
+
+const history = () => `${chart()}
+  <h2>Past sessions</h2>
+  ${data.log.some(s => s.sample) ? sampleNotice : ''}
+  ${[...data.log].sort(newestFirst).map(pastSession).join('')}`;
 
 // Recording in the browser is unreliable on phones, so they add a voice memo instead.
 const audioInput = '<input type="file" id="audio-file" accept="audio/*">';
@@ -50,7 +55,7 @@ export function view() {
       ${field('Piece', `<select id="session-piece">${options(data.pieces.map(p => [p.id, p.title]))}</select>`)}
       ${field('How does your voice feel?', `<select id="session-feel">${options(ratings, 4)}</select>`)}
       ${field('Minutes sung', '<input id="session-mins" type="number" min="1" value="30">')}
-      ${field('Date', `<input id="session-date" type="date" value="${today()}">`)}
+      ${field('Date', `<input id="session-date" type="date" value="${dateString()}">`)}
     </div>
     ${field('Notes', '<textarea id="session-note" rows="2" placeholder="What worked, what to try next"></textarea>')}
     <div class="row left gap-top">${audioControls}</div>
@@ -58,10 +63,13 @@ export function view() {
     <audio id="take-preview" controls hidden></audio>
     <p class="gap-top"><button class="go">Save to diary</button></p>
   </form>
-  ${chart()}
-  <h2>Past sessions</h2>
-  ${[...data.log].sort(newestFirst).map(pastSession).join('')}`;
+  <div id="history">${history()}</div>`;
 }
+
+const sampleNotice = `<div class="card row">
+  <span class="m">Sessions marked Sample show how the diary looks over time.</span>
+  <button data-clear-samples="1">Remove samples</button>
+</div>`;
 
 function preview(blob) {
   take = blob;
@@ -138,7 +146,7 @@ async function saveSession() {
     piece: $('session-piece').value,
     feel: +$('session-feel').value,
     mins: +$('session-mins').value || 0,
-    date: $('session-date').value || today(),
+    date: $('session-date').value || dateString(),
     note: $('session-note').value.trim(),
   };
   let stored = true;
@@ -153,8 +161,17 @@ async function saveSession() {
     $('save-warning').textContent = 'That recording could not be saved on this device. It will be lost when you close the page.';
 }
 
+// Removes the sample cards in place, so anything typed in the form is kept.
+function removeSamples() {
+  data.log = data.log.filter(s => !s.sample);
+  save();
+  $('history').innerHTML = history();
+  document.dispatchEvent(new Event('takes-shown'));
+}
+
 export function onClick(button) {
   if (button.id === 'record') recorder ? stopRecording() : startRecording(button);
+  else if (button.dataset.clearSamples) removeSamples();
 }
 
 export function onChange(input) {

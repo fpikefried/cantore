@@ -1,15 +1,68 @@
-// Demo songs. The notes and sections are practice ideas to edit, not coaching or score markings.
+// Demo songs and diary sessions for new visitors. The notes and sections are practice ideas to edit, not coaching or score markings.
 
-const song = (details, notes, sections) => ({
+import { dateString } from './helpers.js';
+
+const song = (details, notes, sections, study) => ({
   ...details,
   status: 'Learning',
   notes,
   sections: sections.map(([name, note]) => ({ name, note, st: 0 })),
-  study: { text: '', ipa: '', tr: '', note: '' },
+  study: { text: '', ipa: '', tr: '', note: '', ...study },
   ink: {},
 });
 
 export const demoSongs = () => [
+  song(
+    {
+      id: 'w3',
+      title: 'Widmung',
+      composer: 'Schumann',
+      work: 'Myrthen',
+      lang: 'German',
+      era: 'Romantic',
+      kind: 'Art song',
+      mins: 2.5,
+      top: '',
+      tempo: 'Fast',
+      mood: 'Ardent',
+    },
+    'A dedication full of momentum. Check the piano part for how it drives the line.',
+    [
+      ['Opening section', 'Ride the long phrases; keep German consonants crisp but legato.'],
+      ['Calmer middle section', 'A real change of colour: stiller, with longer breaths.'],
+      ['Return of the opening', 'Build again without pushing the sound.'],
+      ['Piano postlude', 'Hold the thought until the piano finishes.'],
+    ],
+    {
+      text: `Du meine Seele, du mein Herz,
+Du meine Wonn', o du mein Schmerz,
+Du meine Welt, in der ich lebe,
+Mein Himmel du, darein ich schwebe,
+O du mein Grab, in das hinab
+Ich ewig meinen Kummer gab!
+
+Du bist die Ruh, du bist der Frieden,
+Du bist vom Himmel mir beschieden.
+Dass du mich liebst, macht mich mir wert,
+Dein Blick hat mich vor mir verklärt,
+Du hebst mich liebend über mich,
+Mein guter Geist, mein bess'res Ich!`,
+      tr: `You my soul, you my heart,
+You my bliss, O you my pain,
+You my world, in which I live,
+You my heaven, into which I float,
+O you my grave, down into which
+I have forever laid my sorrow!
+
+You are rest, you are peace,
+You were given to me by heaven.
+That you love me makes me worthy to myself,
+Your gaze has transfigured me in my own eyes,
+You lift me, loving, above myself,
+My good spirit, my better self!`,
+      note: 'Poem by Friedrich Rückert. The translation is a working draft to edit.',
+    },
+  ),
   song(
     {
       id: 'w1',
@@ -52,28 +105,6 @@ export const demoSongs = () => [
       ['Wondering where it is', 'Shape the repeated ideas so each one sounds new.'],
       ['What will my cousin and master say?', 'Let the worry grow through the text.'],
       ['Unresolved ending', 'The music stops mid-thought. Stay in character.'],
-    ],
-  ),
-  song(
-    {
-      id: 'w3',
-      title: 'Widmung',
-      composer: 'Schumann',
-      work: 'Myrthen',
-      lang: 'German',
-      era: 'Romantic',
-      kind: 'Art song',
-      mins: 2.5,
-      top: '',
-      tempo: 'Fast',
-      mood: 'Ardent',
-    },
-    'A dedication full of momentum. Check the piano part for how it drives the line.',
-    [
-      ['Opening section', 'Ride the long phrases; keep German consonants crisp but legato.'],
-      ['Calmer middle section', 'A real change of colour: stiller, with longer breaths.'],
-      ['Return of the opening', 'Build again without pushing the sound.'],
-      ['Piano postlude', 'Hold the thought until the piano finishes.'],
     ],
   ),
   song(
@@ -143,3 +174,24 @@ export const demoSongs = () => [
     ],
   ),
 ];
+
+// Made-up sessions, labeled Sample on screen: [days ago, piece, voice rating, minutes, note]
+const SESSIONS = [
+  [15, 'w1', 3, 30, 'Top note sat better after a slower breath.'],
+  [12, 'w3', 2, 15, 'Tired after a long day. Kept it short.'],
+  [9, 'w5', 3, 25, 'Worked on keeping the line even.'],
+  [6, 'w1', 4, 30, 'Ponte Vecchio section is starting to flow.'],
+  [4, 'w3', 4, 35, 'Longer breaths helped the middle section.'],
+  [1, 'w1', 5, 40, 'Easy and connected all the way through.'],
+];
+
+export const demoSessions = () =>
+  SESSIONS.map(([daysAgo, piece, feel, mins, note], i) => ({
+    id: 's' + i,
+    piece,
+    feel,
+    mins,
+    note,
+    date: dateString(daysAgo),
+    sample: true,
+  }));

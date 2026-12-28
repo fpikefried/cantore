@@ -26,3 +26,6 @@ What we chose and why, newest step last.
 - **Arrow keys turn score pages.** Left and right work in the window and in full screen, even just after choosing an ink color. Up and down still change a selected menu.
 - **Practice from memory now works from the translation.** The singer sees the meaning and recalls the original words, then checks. The usual fields come back when the box is unticked. This replaces showing first letters. Attempts are not marked or saved.
 - **Recording in the app is for computers only.** It was unreliable on phones, so phones and tablets add a voice memo instead.
+- **New visitors see demo content first.** Six songs, one with text and a translation, and sample diary sessions show what the app does straight away. This matters more than starting empty while the app is being shown to employers.
+- **Sample sessions are labeled and can be removed together,** so they are never mistaken for real practice.
+- **"Widmung" is the song with text** because the poem is out of copyright. The translation was written for this project.
