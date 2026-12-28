@@ -1,0 +1,20 @@
+# Decisions
+
+What we chose and why, newest step last.
+
+## Direction
+- **No accounts or sign-in.** Visitors can use the app straight away, and there is no server, database or secret key to manage. This replaces the original plan to use Supabase.
+- **Data stays in one browser on one device.** Songs, notes, markups, diary and recordings are saved there. They do not appear on other devices, and clearing the browser's data removes them. Safari can also clear them after about a week without a visit.
+- **PDFs are not saved.** The user opens their score again on each visit. This also avoids storing copyrighted sheet music.
+- **Markups are saved.** They come back when a PDF with the same file name is opened. Opening a file with a different name asks before erasing them.
+
+## Step 1: split the prototype
+- **Plain HTML, CSS and JavaScript, with no framework or build step.** It is close to the prototype, easy to read, and what is in GitHub is exactly what runs.
+- **GitHub Pages for hosting.** Free for a public repository, with no extra account.
+- **PDF.js is included in the project** (`vendor/pdfjs`) instead of loaded from another website, so the score viewer does not depend on a third party.
+- **"Start over" fixed.** Demo songs are now complete from the start, so "First Real Love" is always musical theatre and tempo and mood are kept. It also deletes recordings.
+- **`Cantore.html` is kept unchanged** as the reference for features and wording.
+
+## GitHub rules
+- Only the owner merges pull requests.
+- Claude never deletes repositories or changes account settings, and only uses this repository.

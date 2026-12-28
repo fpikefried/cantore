@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cantore</title>
+<meta name="claude:search" content="Cantore is a practice diary for classical and opera singers. Keep a repertoire library, log voice check-ins with recordings and notes, and match your pieces to audition requirements, with suggestions for new repertoire. Set up with a starter list of songs in progress.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* quiet rehearsal-room notebook: cool paper, ink, plum accent; tabs over one column */
+:root{--bg:#f2f3f7;--card:#fff;--ink:#1d1f2e;--mute:#5d6075;--line:#d9dbe6;--accent:#6b2d6e;--on:#fff;--soft:#f1e6f2;--good:#1f7a55;--warn:#9a5b00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--card:#1e202c;--ink:#ecedf5;--mute:#a5a8bd;--line:#343749;--accent:#d69bd9;--on:#22092a;--soft:#33243a;--good:#68cfa1;--warn:#e8b565;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161f;--card:#1e202c;--ink:#ecedf5;--mute:#a5a8bd;--line:#343749;--accent:#d69bd9;--on:#22092a;--soft:#33243a;--good:#68cfa1;--warn:#e8b565;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.25;text-wrap:balance}h1{font-size:27px}h2{font-size:20px;margin:22px 0 10px}h3{font-size:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:14px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:8px 12px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.m{color:var(--mute);font-size:13px}.pill{font-size:12px;border-radius:20px;padding:1px 9px;background:var(--soft);white-space:nowrap}
+.ready{color:var(--good)}.prog{color:var(--warn)}
+audio{width:100%;margin-top:8px}summary{cursor:pointer;font-weight:600}
+textarea{resize:vertical}.sec{border-left:5px solid var(--accent)}
+div.sec,.sr{padding:8px 0 8px 10px;margin-top:8px}
+.st2{color:var(--good)}.st1{color:var(--warn)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}.bar select{width:auto}
+[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#sheet{position:relative;background:#fff;border:1px solid var(--line)}#base{display:block;width:100%}#ink{position:absolute;inset:0;width:100%;height:100%}
+#sheet{margin:auto}
+.split{display:flex;flex-direction:column;gap:10px}.split aside{margin:0;max-height:200px;overflow:auto}#stage{min-width:0}
+.nonotes aside{display:none}.pager{margin:8px 0}
+.full{position:fixed;inset:0;z-index:9;background:var(--bg);padding:8px;display:flex;flex-direction:column}
+.full .split{flex:1;min-height:0}.full #stage{flex:1;min-height:0;overflow:auto}.full>.m{display:none}
+@media (min-width:700px){.split{flex-direction:row;align-items:flex-start}.split aside{width:220px;flex:none;max-height:80vh}#stage{flex:1}.full .split{align-items:stretch}.full .split aside{max-height:none}}
+button,select{touch-action:manipulation}
+@media (max-width:600px){nav{flex-wrap:nowrap;gap:0}nav button{flex:1 1 auto;padding:10px 2px;font-size:14px;white-space:nowrap}
+input,select,textarea{font-size:16px}button{min-height:42px}.row>strong,.row>h3{min-width:0}.bar button{padding:7px 9px}}
+@media (max-width:420px){#f .grid{grid-template-columns:1fr}}
+svg text{fill:var(--mute);font-size:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Cantore</h1>
+<div class="m">Your repertoire, your voice and your next audition in one place. Set up with the songs you are working on.</div>
+<nav role="tablist" id="nav"></nav>
+<div class="m" id="sync" aria-live="polite" style="margin-top:8px">Connecting to your account…</div>
+<div id="view"></div>
+<p class="m">Your songs, notes, markups, PDFs and recordings are saved to your account when you are signed in. Top notes and timings are approximate, so check your own score and key. This diary is not medical advice; see a voice specialist about hoarseness or pain that persists.</p>
+<p><button id="reset">Start over</button></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NOTES=['F5','G5','A5','Bb5','B5','C6','D6'];
+const MIDI=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);return m?{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)+12*(+m[3]+1):0};
+// title|composer|work|language|era|kind|minutes|top|voice
+const CAT=`Quando m'en vo|Puccini|La bohème|Italian|Romantic|Aria|2.5|B5|S
+Porgi, amor|Mozart|Le nozze di Figaro|Italian|Classical|Aria|4|Ab5|S
+V'adoro, pupille|Handel|Giulio Cesare|Italian|Baroque|Aria|5||S
+Je dis que rien ne m'épouvante|Bizet|Carmen|French|Romantic|Aria|5.5|B5|S
+Adieu, notre petite table|Massenet|Manon|French|Romantic|Aria|4||S
+Mandoline|Debussy|Song|French|Romantic|Art song|2||S
+Mein Herr Marquis|J. Strauss II|Die Fledermaus|German|Romantic|Aria|3.5||S
+Widmung|Schumann|Myrthen|German|Romantic|Art song|2.5||S
+Steal me, sweet thief|Menotti|The Old Maid and the Thief|English|20th century|Aria|5||S
+No word from Tom|Stravinsky|The Rake's Progress|English|20th century|Aria|8|C6|S
+Voi che sapete|Mozart|Le nozze di Figaro|Italian|Classical|Aria|3|F5|M
+Una voce poco fa|Rossini|Il barbiere di Siviglia|Italian|Romantic|Aria|6||M
+Habanera|Bizet|Carmen|French|Romantic|Aria|4.5||M
+Faites-lui mes aveux|Gounod|Faust|French|Romantic|Aria|3||M
+Von ewiger Liebe|Brahms|Song|German|Romantic|Art song|4.5||M
+Chacun à son goût|J. Strauss II|Die Fledermaus|German|Romantic|Aria|3||M
+Dido's Lament|Purcell|Dido and Aeneas|English|Baroque|Aria|4||M
+Must the winter come so soon?|Barber|Vanessa|English|20th century|Aria|2.5||M
+Un'aura amorosa|Mozart|Così fan tutte|Italian|Classical|Aria|4.5|A5|T
+Una furtiva lagrima|Donizetti|L'elisir d'amore|Italian|Romantic|Aria|4.5||T
+Dies Bildnis|Mozart|Die Zauberflöte|German|Classical|Aria|4||T
+La fleur que tu m'avais jetée|Bizet|Carmen|French|Romantic|Aria|4|Bb5|T
+Lydia|Fauré|Song|French|Romantic|Art song|2.5||T
+Where'er you walk|Handel|Semele|English|Baroque|Aria|4||T
+Lonely house|Weill|Street Scene|English|20th century|Aria|4||T
+Deh, vieni alla finestra|Mozart|Don Giovanni|Italian|Classical|Aria|2||B
+Largo al factotum|Rossini|Il barbiere di Siviglia|Italian|Romantic|Aria|5||B
+Avant de quitter ces lieux|Gounod|Faust|French|Romantic|Aria|4||B
+O du mein holder Abendstern|Wagner|Tannhäuser|German|Romantic|Aria|4.5||B
+Mein Sehnen, mein Wähnen|Korngold|Die tote Stadt|German|20th century|Aria|4.5||B
+Bright is the ring of words|Vaughan Williams|Songs of Travel|English|20th century|Art song|2||B
+I Could Have Danced All Night|Loewe|My Fair Lady|English|20th century|Musical theatre|3||S
+Till There Was You|Willson|The Music Man|English|20th century|Musical theatre|2.5||S
+Green Finch and Linnet Bird|Sondheim|Sweeney Todd|English|20th century|Musical theatre|3.5||S
+Vanilla Ice Cream|Bock|She Loves Me|English|20th century|Musical theatre|3.5||S
+Somewhere That's Green|Menken|Little Shop of Horrors|English|20th century|Musical theatre|4||M
+I Cain't Say No|Rodgers|Oklahoma!|English|20th century|Musical theatre|3||M
+Send in the Clowns|Sondheim|A Little Night Music|English|20th century|Musical theatre|3.5||M
+On the Street Where You Live|Loewe|My Fair Lady|English|20th century|Musical theatre|3||T
+Maria|Bernstein|West Side Story|English|20th century|Musical theatre|2.5||T
+If Ever I Would Leave You|Loewe|Camelot|English|20th century|Musical theatre|3.5||B
+Some Enchanted Evening|Rodgers|South Pacific|English|20th century|Musical theatre|3||B`.split('\n').map(l=>{const [title,composer,work,lang,era,kind,mins,top,voice]=l.split('|');return{title,composer,work,lang,era,kind,mins:+mins,top,voice}});
+const P=(id,title,composer,work,lang,era,kind,mins,top,status)=>({id,title,composer,work,lang,era,kind,mins,top,status,notes:''});
+const day=n=>{const d=new Date(Date.now()-n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const MINE=()=>[
+P('w1','O mio babbino caro','Puccini','Gianni Schicchi','Italian','Romantic','Aria',2.5,'Ab5','Learning'),
+P('w2',"L'ho perduta",'Mozart','Le nozze di Figaro','Italian','Classical','Aria',2,'','Learning'),
+P('w3','Widmung','Schumann','Myrthen','German','Romantic','Art song',2.5,'','Learning'),
+P('w4',"'O sole mio",'di Capua','Neapolitan song','Italian','Romantic','Traditional song',3,'','Learning'),
+P('w5',"Intorno all'idol mio",'Cesti','Orontea','Italian','Baroque','Aria',4,'','Learning'),
+P('w6','First Real Love','Unknown','','English','20th century','Musical theatre',3,'','Learning')];
+// starter notes and sections: practice ideas to edit, not coaching or score markings
+const PLAN={
+w1:['Simple and sincere. She is coaxing her father, so keep the line warm and unforced.',[['Opening plea','Connect the leaps; let the top note float without scooping.'],['The ring and Porta Rossa','Keep the words forward and the pulse moving.'],['Ponte Vecchio','More urgency in the text. Plan the breath before it.'],['Final plea and ending','Save breath for the last phrases and taper gently.']]],
+w2:['Short and in a minor key. Barbarina is young and worried, so keep the tone clear and light.',[['Introduction and first entry','Breathe in character during the introduction.'],['Wondering where it is','Shape the repeated ideas so each one sounds new.'],['What will my cousin and master say?','Let the worry grow through the text.'],['Unresolved ending','The music stops mid-thought. Stay in character.']]],
+w3:['A dedication full of momentum. Check the piano part for how it drives the line.',[['Opening section','Ride the long phrases; keep German consonants crisp but legato.'],['Calmer middle section','A real change of colour: stiller, with longer breaths.'],['Return of the opening','Build again without pushing the sound.'],['Piano postlude','Hold the thought until the piano finishes.']]],
+w4:['Neapolitan, not standard Italian. Check the vowels with a coach.',[['First verse','Conversational and bright; do not give everything yet.'],['First refrain','Open, generous vowels. Plan the breath before the high phrase.'],['Second verse','New words, new picture.'],['Final refrain','The biggest moment. Decide where to take time.']]],
+w5:['Baroque lullaby-like aria. Aim for even legato and quiet control.',[['Opening phrase','Gentle onset and steady breath.'],['Second half of the verse','Keep the line moving through the longer phrases.'],['Second verse','Vary colour or add tasteful ornaments.'],['Ending','Soften without losing support.']]],
+w6:['From the musical Just in Time, where it is a duet. Adjust these sections to match your arrangement.',[['First verse','Tell it simply, like a memory.'],['Duet or second voice','Decide whether you sing it solo or as written.'],['Middle section','Find where the feeling changes.'],['Ending','Choose the style: sustain, straight tone or gentle vibrato.']]]};
+function fill(p){const q=PLAN[p.id];if(!q)return p;if(!p.notes)p.notes=q[0];if(!(p.sections||[]).length){p.sections=q[1].map(([name,note])=>({name,note,st:0}));p.study=p.study||{text:'',ipa:'',tr:'',note:''}}
+if(p.id==='w6'&&p.composer==='Unknown'){p.composer='Darin, Kirshner and Scheck';if(!p.work)p.work='Just in Time';p.kind='Aria'===p.kind?p.kind:'Art song'}return p}
+const seed=()=>({v:3,voice:'S',top:'B5',pieces:MINE().map(fill),log:[]});
+// swap the old made-up repertoire for the singer's own, keeping anything they added to it
+function upgrade(S){if(S.v===3)return S;if(S.v===2){S.pieces.forEach(fill);S.v=3;return S}S.log=S.log.filter(e=>!/^s\d$/.test(e.id));
+const used=p=>p.score||p.notes||Object.values(p.ink||{}).some(a=>a.length)||S.log.some(e=>e.piece===p.id)||(p.id!=='c'&&(p.sections||[]).length);
+const kept=S.pieces.filter(p=>!/^[a-h]$/.test(p.id)||used(p)),norm=t=>t.toLowerCase().replace(/[^a-z]/g,''),have=new Set(kept.map(p=>norm(p.title)));
+S.pieces=[...MINE().filter(p=>!have.has(norm(p.title))),...kept];S.v=3;S.pieces.forEach(fill);return S}
+const KEY='singdiary1';let HAD=false;try{HAD=!!localStorage.getItem(KEY)}catch{}let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S=S?upgrade(S):seed();
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let booted=false,later;const save=()=>{store();if(booted){clearTimeout(later);later=setTimeout(push,900)}};
+// recordings: IndexedDB, with in-memory fallback
+const mem={};const DB=new Promise(r=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+async function putA(id,b){mem[id]=b;const d=await DB;if(d)try{d.transaction('a','readwrite').objectStore('a').put(b,id)}catch{}}
+async function delA(id){delete mem[id];const d=await DB;if(d)try{d.transaction('a','readwrite').objectStore('a').delete(id)}catch{}}
+async function getA(id){if(mem[id])return mem[id];const d=await DB;if(!d)return;return new Promise(r=>{const q=d.transaction('a').objectStore('a').get(id);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}
+const FEEL=['','Strained','Tired','Manageable','Comfortable','Easy and resonant'];
+const piece=id=>S.pieces.find(p=>p.id===id);
+const opts=(a,v)=>a.map(x=>{const [k,l]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}"${k==v?' selected':''}>${esc(l)}</option>`}).join('');
+const fld=(l,h)=>`<label>${l}${h}</label>`;
+const LANGS=['Italian','German','French','English','Russian','Czech','Spanish'],ERAS=['Baroque','Classical','Romantic','20th century','Contemporary'];
+const TEMPO=['Slow','Moderate','Fast'],MOOD=['Tender','Pleading','Anxious','Ardent','Joyful','Playful','Dramatic'];
+const TAGS={w1:['Slow','Pleading'],w2:['Slow','Anxious'],w3:['Fast','Ardent'],w4:['Moderate','Joyful'],w5:['Slow','Tender']};
+S.pieces.forEach(p=>{if(p.tempo===undefined)[p.tempo,p.mood]=TAGS[p.id]||['','']});save();
+let cmp;
+function diff(a,b){const why=[];if(a.lang!==b.lang)why.push(`language (${a.lang} and ${b.lang})`);if(a.era!==b.era)why.push(`era (${a.era} and ${b.era})`);
+if(a.tempo&&b.tempo&&a.tempo!==b.tempo)why.push(`tempo (${a.tempo.toLowerCase()} and ${b.tempo.toLowerCase()})`);
+if(a.mood&&b.mood&&a.mood!==b.mood)why.push(`mood (${a.mood.toLowerCase()} and ${b.mood.toLowerCase()})`);
+if(a.kind!==b.kind)why.push(`genre (${genre(a.kind).toLowerCase()} and ${genre(b.kind).toLowerCase()})`);return why}
+function contrast(){if(S.pieces.length<2)return '';if(!piece(cmp))cmp=S.pieces[0].id;const a=piece(cmp);
+const rows=S.pieces.filter(p=>p!==a).map(p=>({p,w:diff(a,p)})).sort((x,y)=>y.w.length-x.w.length);
+return `<h2>Contrast check</h2>${fld('Compare my pieces with',`<select id="cmp">${opts(S.pieces.map(p=>[p.id,p.title]),cmp)}</select>`)}
+<div class="card" style="margin-top:10px">${rows.map(({p,w})=>`<div class="sec"><div class="row"><strong>${esc(p.title)}</strong><span class="pill ${w.length>2?'ready':w.length<2?'prog':''}">${w.length>2?'Strong contrast':w.length<2?'Very similar':'Some contrast'}</span></div><div class="m">${w.length?'Differs in '+esc(w.join(', ')):'Same language, era and genre'}</div></div>`).join('')}
+${S.pieces.some(p=>!p.tempo||!p.mood)?'<p class="m">Some pieces have no tempo or mood yet. Add them in My music for a fuller comparison.</p>':''}</div>`}
+const GENRES=[['Aria','Opera aria'],'Art song','Oratorio','Musical theatre','Traditional song','Jazz or pop'];
+const genre=k=>k==='Aria'?'Opera aria':k;
+if(!S.g){S.pieces.forEach(p=>{if(p.id==='w4'&&p.kind==='Art song')p.kind='Traditional song';if(p.id==='w6'&&p.kind==='Art song')p.kind='Musical theatre'});S.g=1;save()}
+let sgen='';
+let tab='Diary',rec,take,editing;
+let A={n:5,langs:3,max:6,must:'French',era:'Baroque',kind:'',learn:true};
+
+function chart(){const l=[...S.log].sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);if(!l.length)return '';
+return `<div class="card"><h3>How your voice has felt</h3><div class="m">Last ${l.length} sessions, from 1 (strained) to 5 (easy and resonant)</div><svg viewBox="0 0 400 110" width="100%" role="img" aria-label="Voice rating per session">${l.map((e,i)=>`<rect x="${i*40+8}" y="${90-e.feel*16}" width="24" height="${e.feel*16}" rx="3" style="fill:var(--accent)" opacity="${.35+e.feel*.13}"/><text x="${i*40+20}" y="${85-e.feel*16}" text-anchor="middle">${e.feel}</text><text x="${i*40+20}" y="104" text-anchor="middle">${esc(e.date.slice(5))}</text>`).join('')}</svg></div>`}
+
+function diary(){return `<h2>Today's session</h2><form class="card" id="f">
+<div class="grid">${fld('Piece',`<select id="ep">${opts(S.pieces.map(p=>[p.id,p.title]))}</select>`)}${fld('How does your voice feel?',`<select id="ef">${opts([5,4,3,2,1].map(n=>[n,n+' · '+FEEL[n]]),4)}</select>`)}${fld('Minutes sung',`<input id="em" type="number" min="1" value="30">`)}${fld('Date',`<input id="ed" type="date" value="${day(0)}">`)}</div>
+${fld('Notes',`<textarea id="en" rows="2" placeholder="What worked, what to try next"></textarea>`)}
+<div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" id="rec">● Record a take</button><label>or add an audio file<input type="file" id="file" accept="audio/*"></label></div>
+<div class="m" id="rs" aria-live="polite"></div><audio id="pv" controls hidden></audio>
+<p style="margin:10px 0 0"><button class="go">Save to diary</button></p></form>${chart()}
+<h2>Past sessions</h2>${[...S.log].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="card"><div class="row"><h3>${esc(piece(e.piece)?.title||'Removed piece')}</h3><span class="pill">${FEEL[e.feel]}</span></div><div class="m">${esc(e.date)} · ${+e.mins} min</div>${e.note?`<div>${esc(e.note)}</div>`:''}${e.audio?`<audio controls data-a="${esc(e.id)}"></audio>`:''}</div>`).join('')}`}
+
+function library(){S.pieces.forEach(prep);const p=editing&&editing!=='new'?piece(editing):{sections:[],lang:'Italian',era:'Classical',kind:'Aria',status:'Learning',mins:4};
+return `<h2>Your music</h2>${editing?`<form class="card" id="pf"><h3>${editing==='new'?'Add a piece':'Edit piece'}</h3><div class="grid">
+${fld('Title',`<input id="pt" required value="${esc(p.title)}">`)}${fld('Composer',`<input id="pc" required value="${esc(p.composer)}">`)}${fld('Opera or cycle',`<input id="pw" value="${esc(p.work)}">`)}${fld('Language',`<select id="pl">${opts(LANGS,p.lang)}</select>`)}${fld('Era',`<select id="pe">${opts(ERAS,p.era)}</select>`)}${fld('Genre',`<select id="pk">${opts(GENRES,p.kind)}</select>`)}${fld('Minutes',`<input id="pm" type="number" step="0.5" min="0.5" value="${+p.mins}">`)}${fld('Top note',`<select id="ptop">${opts([['','Not set'],'E5','F5','F#5','G5','Ab5','A5','Bb5','B5','C6','C#6','D6','Eb6','E6','F6'],p.top)}</select>`)}${fld('Tempo',`<select id="ptp">${opts([['','Not set'],...TEMPO],p.tempo)}</select>`)}${fld('Mood',`<select id="pmd">${opts([['','Not set'],...MOOD],p.mood)}</select>`)}${fld('Status',`<select id="ps">${opts(['Ready','Learning'],p.status)}</select>`)}</div>
+${fld('Notes (coaching, breath marks, diction)',`<textarea id="pn" rows="3">${esc(p.notes)}</textarea>`)}<h3 style="margin-top:14px">Sections</h3><div class="m">Break the piece up and keep the key notes for each part.</div><div id="rows">${p.sections.map(secRow).join('')}</div><p><button type="button" data-row="1">Add a section</button></p><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="go">Save piece</button><button type="button" data-ed="">Cancel</button></div></form>`:'<p><button class="go" data-ed="new">Add a piece</button></p>'}
+${S.pieces.map(p=>{const t=S.log.filter(e=>e.piece===p.id&&e.audio).sort((a,b)=>a.date.localeCompare(b.date)),n=S.log.filter(e=>e.piece===p.id);
+return `<div class="card"><div class="row"><h3>${esc(p.title)}</h3><span class="pill ${p.status==='Ready'?'ready':'prog'}">${esc(p.status)}</span></div><div class="m">${esc(p.composer)}, ${esc(p.work)} · ${esc(genre(p.kind))} · ${esc(p.lang)} · ${esc(p.era)} · ${+p.mins} min${p.top?' · top '+esc(p.top):''}</div>${p.notes?`<div>${esc(p.notes)}</div>`:''}${p.sections.length?`<details data-x="${esc(p.id)}"${xp===p.id?' open':''}><summary>Section notes (${p.sections.filter(x=>x.st==2).length} of ${p.sections.length} solid)</summary>${secList(p)}</details>`:''}<div class="row"><span class="m">${n.length} session${n.length==1?'':'s'} logged</span><span><button data-study="${esc(p.id)}">Study</button> <button data-score="${esc(p.id)}">Score</button> <button data-ed="${esc(p.id)}">Edit</button></span></div>${t.length?`<details><summary>Hear your progress (${t.length} take${t.length>1?'s':''})</summary>${(t.length>1?[t[0],t[t.length-1]]:t).map((e,i)=>`<div class="m">${t.length>1?(i?'Latest':'First'):'Only take so far'}, ${esc(e.date)}</div><audio controls data-a="${esc(e.id)}"></audio>`).join('')}</details>`:''}</div>`}).join('')}`}
+
+const recent=id=>{const l=S.log.filter(e=>e.piece===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);return l.length?l.reduce((s,e)=>s+e.feel,0)/l.length:3};
+function match(){const pool=S.pieces.filter(p=>(A.learn||p.status==='Ready')&&p.mins<=A.max),n=Math.min(A.n,pool.length);let best,bs=-1e9,tries=0;
+const go=(i,c)=>{if(tries>60000)return;if(c.length===n){tries++;const L=new Set(c.map(p=>p.lang)),E=new Set(c.map(p=>p.era));
+const s=Math.min(L.size,A.langs)*20+(A.must&&L.has(A.must)?50:0)+(A.era&&E.has(A.era)?40:0)+E.size*4+new Set(c.map(p=>p.tempo).filter(Boolean)).size*3+new Set(c.map(p=>p.mood).filter(Boolean)).size*2+new Set(c.map(p=>p.composer)).size*2+new Set(c.map(p=>p.kind)).size*4+(A.kind&&c.some(p=>p.kind===A.kind)?45:0)+c.reduce((t,p)=>t+recent(p.id)+(p.status==='Ready'?8:0),0);if(s>bs){bs=s;best=c}return}
+for(let j=i;j<=pool.length-(n-c.length);j++)go(j+1,[...c,pool[j]])};go(0,[]);return best||[]}
+function audition(){const c=match(),L=new Set(c.map(p=>p.lang)),gaps=[];
+if(c.length<A.n)gaps.push(`You need ${A.n} pieces and ${c.length} qualify.`);
+if(L.size<A.langs)gaps.push(`This package covers ${L.size} of ${A.langs} languages.`);
+const needL=A.must&&!L.has(A.must),needE=A.era&&!c.some(p=>p.era===A.era),needK=A.kind&&!c.some(p=>p.kind===A.kind);
+if(needK)gaps.push(`No ${genre(A.kind).toLowerCase()} piece is available.`);if(needL)gaps.push(`No ${A.must} piece is available.`);if(needE)gaps.push(`No ${A.era} piece is available.`);
+const have=new Set(S.pieces.map(p=>p.title.toLowerCase()));
+const sug=CAT.filter(x=>x.voice===S.voice&&(!sgen||x.kind===sgen)&&!have.has(x.title.toLowerCase())&&x.mins<=A.max&&(!x.top||MIDI(x.top)<=MIDI(S.top))).map(x=>{const why=[];let s=0;
+if(needK&&x.kind===A.kind){s+=12;why.push(`fills your ${genre(A.kind).toLowerCase()} gap`)}
+if(needL&&x.lang===A.must){s+=10;why.push(`fills your ${x.lang} gap`)}if(needE&&x.era===A.era){s+=8;why.push(`fills your ${x.era} gap`)}
+if(L.size<A.langs&&!L.has(x.lang)){s+=5;why.push(`adds ${x.lang}`)}
+const same=S.pieces.filter(p=>p.composer===x.composer);if(same.length){s+=3;why.push(`you already sing ${same[0].composer} ("${same[0].title}")`)}
+const w=S.pieces.find(p=>p.work===x.work&&x.work!=='Song');if(w){s+=1;why.push(`from ${x.work}, which you know`)}
+if(x.top)why.push(`top note ${x.top} is within your range`);return{...x,why,s}}).sort((a,b)=>b.s-a.s).slice(0,4);
+return `<h2>What is the audition asking for?</h2><form class="card" id="af"><div class="grid">
+${fld('Number of pieces',`<input id="an" type="number" min="1" max="8" value="${A.n}">`)}${fld('Different languages, at least',`<input id="al" type="number" min="1" max="5" value="${A.langs}">`)}${fld('Longest piece (minutes)',`<input id="ax" type="number" min="1" max="15" step="0.5" value="${A.max}">`)}${fld('Must include genre',`<select id="ak">${opts([['','Any'],...GENRES],A.kind)}</select>`)}${fld('Must include language',`<select id="am">${opts([['','Any'],...LANGS],A.must)}</select>`)}${fld('Must include era',`<select id="ae">${opts([['','Any'],...ERAS],A.era)}</select>`)}</div>
+<label style="margin-top:8px"><input type="checkbox" id="aw"${A.learn?' checked':''}> Include pieces I'm still learning</label></form>
+<h2>Suggested package</h2>${c.map((p,i)=>`<div class="card"><div class="row"><h3>${i+1}. ${esc(p.title)}</h3><span class="pill ${p.status==='Ready'?'ready':'prog'}">${p.status}</span></div><div class="m">${esc(p.composer)} · ${esc(genre(p.kind))} · ${esc(p.lang)} · ${p.mins} min · recent voice rating ${recent(p.id).toFixed(1)}</div></div>`).join('')||'<p>No pieces qualify. Raise the time limit or include pieces you are learning.</p>'}
+<div class="card">${gaps.length?`<h3 class="prog">Gaps to close</h3>${gaps.map(g=>`<div>${esc(g)}</div>`).join('')}`:'<h3 class="ready">All requirements met</h3>'}</div>
+${contrast()}
+<h2>Pieces to consider learning</h2><div class="grid" style="margin-bottom:10px">${fld('Your voice type',`<select id="vv">${opts([['S','Soprano'],['M','Mezzo-soprano'],['T','Tenor'],['B','Baritone']],S.voice)}</select>`)}${fld('Suggest from genre',`<select id="sg">${opts([['','All genres'],...GENRES],sgen)}</select>`)}${fld('Comfortable top note',`<select id="vt">${opts(NOTES,S.top)}</select>`)}</div>
+${sug.map(x=>`<div class="card"><h3>${esc(x.title)}</h3><div class="m">${esc(x.composer)}, ${esc(x.work)} · ${genre(x.kind)} · ${x.lang} · ${x.mins} min</div><div>${esc(x.why.join(' · ')||(sgen?'Broadens your '+genre(sgen).toLowerCase()+' list':'Broadens your repertoire'))}</div><p style="margin:8px 0 0"><button data-add="${esc(x.title)}">Add to my music</button></p></div>`).join('')}
+<p class="m">Suggestions come from a small built-in list and simple rules. Ask your teacher whether a piece suits your voice.</p>`}
+
+// sample text study of one public-domain aria
+const IPA=['ax ʔɪç fyːls ʔɛs ʔɪst fɛɐ̯ˈʃvʊndən\nˈʔeːvɪç hɪn deːɐ̯ ˈliːbə ɡlʏk','ˈnɪmɐ kɔmt ʔiːɐ̯ ˈvɔnəˌʃtʊndən\nˈmaɪ̯nəm ˈhɛrtsən meːɐ̯ tsuˈrʏk','ziː taˈmiːno ˈdiːzə ˈtrɛːnən\nˈfliːsən ˈtraʊ̯tɐ diːɐ̯ ʔaˈlaɪ̯n'];
+const EX=()=>[['Opening','Ach, ich fühl\'s, es ist verschwunden,\newig hin der Liebe Glück!','Ah, I feel it, it has vanished,\nlove\'s happiness is gone forever!','Start simply.'],
+['Longing','Nimmer kommt ihr, Wonnestunden,\nmeinem Herzen mehr zurück!','Never again, hours of bliss,\nwill you return to my heart!','Keep the vowels long.'],
+['Plea','Sieh, Tamino, diese Tränen,\nfließen, Trauter, dir allein.','See, Tamino, these tears\nflow, beloved, for you alone.','Speak it first, then sing.']].map(([name,text,tr,note],i)=>({name,text,tr,ipa:IPA[i],note}));
+let sp,hide=false,xp,pg=1,full=false,notes=true,hist={},tool='pen',color='#c0262d',pdf,pdfFor,drawing;
+const STAT=['To work on','Getting there','Solid'];
+function prep(p){if(!p)return p;
+if(!p.study){const old=p.sections||(p.id==='c'?EX():[]),join=k=>old.map(x=>x[k]).filter(Boolean).join('\n\n');
+p.study={text:join('text'),ipa:join('ipa'),tr:join('tr'),note:''};
+p.sections=old.map(x=>({name:x.name||'',note:x.note||'',st:0}))}
+p.sections=p.sections||[];return p}
+const initials=t=>t.replace(/(\p{L})[\p{L}’']*/gu,'$1…');
+const picker=()=>{if(!piece(sp))sp=S.pieces[0]?.id;return fld('Piece',`<select id="sp">${opts(S.pieces.map(x=>[x.id,x.title]),sp)}</select>`)};
+const secList=p=>p.sections.map((x,i)=>`<div class="sec"><div class="row"><strong>${esc(x.name)||'Section '+(i+1)}</strong>${x.pg?(tab==='Score'?`<button data-go="${+x.pg}">Page ${+x.pg}</button>`:`<span class="m">page ${+x.pg}</span>`):''}<button class="st${x.st}" data-st="${i}" data-p="${esc(p.id)}" title="Change progress">${STAT[x.st]}</button></div><div style="white-space:pre-line">${esc(x.note)}</div></div>`).join('');
+const secRow=x=>`<div class="sr sec"><label>Section name or bar numbers<input class="sn" value="${esc(x.name)}"></label><label>Page in your score (optional)<input class="sg" type="number" min="1" value="${esc(x.pg||'')}"></label><label>Key notes<textarea class="so" rows="2">${esc(x.note)}</textarea></label><div class="row"><label>Progress<select class="ss">${opts(STAT.map((t,i)=>[i,t]),x.st)}</select></label><button type="button" data-rm="1">Remove section</button></div></div>`;
+function study(){const pick=picker(),p=prep(piece(sp));if(!p)return '<p>Add a piece in My music first.</p>';const d=p.study;
+const area=(k,label,v)=>fld(label,`<textarea data-k="${k}" id="st${k}" rows="${Math.max(4,v.split('\n').length+1)}">${esc(v)}</textarea>`);
+return `<h2>Study a piece</h2>${pick}<label style="margin:8px 0"><input type="checkbox" id="hide"${hide?' checked':''}> Practice from memory (show first letters only)</label>
+<div class="card">${hide?`<p style="white-space:pre-line;font-size:18px">${esc(initials(d.text))||'No text yet'}</p>`:area('text','Original text',d.text)}${area('ipa','IPA',d.ipa)}${area('tr','Translation',d.tr)}${area('note','Notes',d.note)}</div>
+${p.id==='c'?'<p class="m">The sample IPA and translation are drafts. Check them with a diction coach or dictionary.</p>':''}`}
+// ---- Score: PDF or blank staff paper with ink saved per page
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const load=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+function score(){const pick=picker(),p=prep(piece(sp));if(!p)return '<p>Add a piece in My music first.</p>';
+const tb=(t,l)=>`<button data-tool="${t}" aria-pressed="${tool===t}">${l}</button>`;
+return `<h2>Score</h2>${pick}<p>${fld('Open your sheet music (PDF)','<input type="file" id="pdf" accept="application/pdf,.pdf">')}</p>
+${p.score?`<div class="row" style="margin-bottom:10px"><span class="m">Attached: ${esc(p.score)}</span><button data-unpdf="1">Remove sheet music</button></div>`:''}
+<div id="work" class="${full?'full':''}${notes?'':' nonotes'}">
+<div class="bar">${tb('pen','Pen')}${tb('hi','Highlighter')}${tb('erase','Eraser')}<select id="color" aria-label="Ink colour">${opts([['#c0262d','Red'],['#1d4ed8','Blue'],['#111111','Black'],['#15803d','Green']],color)}</select><button data-undo="1" title="Cmd or Ctrl + Z">Undo</button><button data-redo="1" title="Cmd or Ctrl + Shift + Z">Redo</button><button data-full="1" class="go">${full?'Exit full screen':'Full screen'}</button><button data-notes="1" aria-pressed="${notes}">Sections</button></div>
+<div class="row pager"><button data-pg="-1">Previous page</button><span class="m" id="pgn" aria-live="polite"></span><button data-pg="1">Next page</button></div>
+<div class="split"><aside class="card">${p.notes?`<div style="margin-bottom:10px">${esc(p.notes)}</div>`:''}${p.sections.length?`<h3>What to work on</h3><div class="m">${p.sections.filter(x=>x.st==2).length} of ${p.sections.length} solid. Tap a level to change it.</div>${secList(p)}`:`<div class="m">No sections yet. Add them in My music and they will show here.</div><button data-ed="${esc(p.id)}" data-go-edit="1">Add sections</button>`}</aside>
+<div id="stage"><div id="sheet"><canvas id="base"></canvas><canvas id="ink" tabindex="0" aria-label="Score markup" style="touch-action:${tool?'none':'auto'}"></canvas></div></div></div>
+<div class="m">Tap the selected tool again to put it down, so you can scroll by dragging over the page.</div></div>`}
+function fit(){const b=$('base'),st=$('stage');if(!b||!b.width)return;const h=full?st.clientHeight:innerHeight-130;$('sheet').style.width=Math.min(st.clientWidth,Math.max(240,h)*b.width/b.height)+'px'}
+addEventListener('resize',fit);
+const hkey=()=>sp+':'+pg,H=()=>hist[hkey()]||(hist[hkey()]={u:[],r:[]});
+const remember=before=>{const h=H();h.u.push(before);if(h.u.length>60)h.u.shift();h.r=[]};
+function step(from,to){const h=H();if(!h[from].length)return;h[to].push(JSON.stringify(inkKey()));piece(sp).ink[pg]=JSON.parse(h[from].pop());save();paint()}
+function setFull(v){full=v;try{v?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch{}render()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&full){full=false;render()}});
+document.addEventListener('keydown',e=>{if(tab!=='Score')return;if(e.key==='Escape'&&full)return setFull(false);
+if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('textarea,input:not([type=file])')){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}});
+const inkKey=()=>(piece(sp).ink=piece(sp).ink||{})[pg]||(piece(sp).ink[pg]=[]);
+function paint(){const c=$('ink');if(!c)return;const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,c.height);
+for(const k of [...inkKey(),...(drawing&&drawing.t!=='erase'?[drawing]:[])]){g.strokeStyle=g.fillStyle=k.c;g.globalAlpha=k.t==='hi'?.3:1;g.lineWidth=(k.t==='hi'?.028:.004)*W;g.lineCap=g.lineJoin='round';g.beginPath();k.pts.forEach((q,i)=>i?g.lineTo(q[0]*W,q[1]*W):g.moveTo(q[0]*W,q[1]*W));if(k.pts.length<2)g.lineTo(k.pts[0][0]*W+.1,k.pts[0][1]*W);g.stroke()}g.globalAlpha=1}
+let drawJob=0;const pdfKey=p=>'score-'+p.id+(p.ver||'');
+async function sheet(){const job=++drawJob,p=piece(sp),b=$('base');if(!b)return;let file,doc=null;
+if(p.score){file=await getA(pdfKey(p));if(!file&&p.asset){$('pgn').textContent='Getting your PDF…';try{const r=await fetch('/_blob/'+p.asset);if(r.ok){file=await r.blob();await putA(pdfKey(p),file)}}catch{}}if(job!==drawJob)return;
+if(!file){$('pgn').textContent='Saved PDF not found. Open it again.';return}
+try{if(pdfFor!==file){$('pgn').textContent='Opening…';if(!window.pdfjsLib){await load(PDFJS+'pdf.worker.min.js');await load(PDFJS+'pdf.min.js')}
+pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;pdfFor=file}doc=pdf}catch{$('pgn').textContent='That PDF could not be opened. Try another file.';return}}
+if(job!==drawJob)return;const off=document.createElement('canvas'),g=off.getContext('2d');off.width=1200;
+if(doc){pg=Math.min(Math.max(1,pg),doc.numPages);const page=await doc.getPage(pg),v=page.getViewport({scale:1200/page.getViewport({scale:1}).width});off.height=v.height;await page.render({canvasContext:g,viewport:v}).promise}
+else{pg=1;off.height=1550;g.fillStyle='#fff';g.fillRect(0,0,1200,1550);g.strokeStyle='#777';g.lineWidth=1.5;for(let n=0;n<8;n++)for(let i=0;i<5;i++){const y=140+n*175+i*16;g.beginPath();g.moveTo(70,y);g.lineTo(1130,y);g.stroke()}g.fillStyle='#555';g.font='30px serif';g.fillText('Blank staff paper for trying the tools',70,80)}
+if(job!==drawJob||!b.isConnected)return;b.width=$('ink').width=off.width;b.height=$('ink').height=off.height;b.getContext('2d').drawImage(off,0,0);fit();
+$('pgn').textContent=doc?`Page ${pg} of ${doc.numPages}`:'Practice page';paint()}
+const at=e=>{const r=$('ink').getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width]};
+let before;
+function erase(q){const l=inkKey();for(let i=l.length-1;i>=0;i--)if(l[i].pts.some((a,j)=>{const b=l[i].pts[j+1]||a,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy)<.02}))l.splice(i,1);paint()}
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='ink'||!tool||!e.isPrimary)return;e.preventDefault();e.target.focus({preventScroll:true});before=JSON.stringify(inkKey());e.target.setPointerCapture(e.pointerId);
+if(tool==='erase'){drawing={t:'erase',pts:[]};erase(at(e))}else drawing={t:tool,c:tool==='hi'?'#f5b800':color,pts:[at(e)]};paint()});
+document.addEventListener('pointermove',e=>{if(!drawing||!e.isPrimary)return;if(drawing.t==='erase')erase(at(e));else{const q=at(e).map(n=>+n.toFixed(3)),z=drawing.pts[drawing.pts.length-1];if(Math.hypot(q[0]-z[0],q[1]-z[1])>.003){drawing.pts.push(q);paint()}}});
+const lift=()=>{if(!drawing)return;if(drawing.t!=='erase')inkKey().push(drawing);if(JSON.stringify(inkKey())!==before)remember(before);drawing=null;save();paint()};
+document.addEventListener('pointerup',lift);document.addEventListener('pointercancel',lift);
+function render(){$('nav').innerHTML=['Diary','My music','Study','Score','Audition'].map(t=>`<button role="tab" aria-selected="${t===tab}" data-tab="${t}">${t}</button>`).join('');
+$('view').innerHTML={Diary:diary,'My music':library,Study:study,Score:score,Audition:audition}[tab]();take=null;drawing=null;if(tab==='Score')sheet();
+document.querySelectorAll('audio[data-a]').forEach(async a=>{const b=await getA(a.dataset.a)||await getCloudAudio(a.dataset.a);if(b)a.src=URL.createObjectURL(b)})}
+function preview(b){take=b;$('pv').src=URL.createObjectURL(b);$('pv').hidden=false;$('rs').textContent='Take ready. Save to keep it.'}
+async function toggle(){if(rec){rec.stop();return}const btn=$('rec');
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),r=new MediaRecorder(st,{audioBitsPerSecond:32000}),ch=[];
+r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;if(btn.isConnected){btn.textContent='● Record a take';preview(new Blob(ch,{type:r.mimeType}))}};
+r.start();rec=r;btn.textContent='■ Stop recording';$('rs').textContent='Recording…'}
+catch{$('rs').textContent='Recording is not available here. Record in your voice memo app and add the file instead.'}}
+function savePiece(){const v={title:$('pt').value.trim(),composer:$('pc').value.trim(),work:$('pw').value.trim(),lang:$('pl').value,era:$('pe').value,kind:$('pk').value,mins:+$('pm').value||4,top:$('ptop').value,status:$('ps').value,tempo:$('ptp').value,mood:$('pmd').value,notes:$('pn').value.trim(),sections:[...document.querySelectorAll('.sr')].map(r=>({name:r.querySelector('.sn').value.trim(),note:r.querySelector('.so').value.trim(),pg:+r.querySelector('.sg').value||0,st:+r.querySelector('.ss').value})).filter(x=>x.name||x.note)};
+if(editing==='new')S.pieces.push({id:'p'+Date.now(),...v});else Object.assign(piece(editing),v);editing=null;save()}
+// ---- account sync: each person's private database space, plus uploaded PDFs
+let acct,files,col,ready=false,busy=false,again=false,sent={};try{sent=JSON.parse(localStorage.getItem('cantoreSent'))||{}}catch{}
+const status=t=>{$('sync').textContent=t};
+const keepSent=()=>{try{localStorage.setItem('cantoreSent',JSON.stringify(sent))}catch{}};
+function flat(){const o={meta:JSON.stringify({voice:S.voice,top:S.top})};S.pieces.forEach((p,n)=>{const{ink,...r}=p;o['p_'+p.id]=JSON.stringify({n,r});for(const[k,v]of Object.entries(ink||{}))o['i_'+p.id+'_'+k]=JSON.stringify(v)});S.log.forEach(e=>o['l_'+e.id]=JSON.stringify(e));return o}
+function unflat(o){const m=JSON.parse(o.meta),list=[],log=[],ink={};for(const[k,v]of Object.entries(o)){const x=JSON.parse(v);if(k[0]==='p')list.push(x);else if(k[0]==='l')log.push(x);else if(k[0]==='i'){const[,id,n]=k.split('_');(ink[id]=ink[id]||{})[n]=x}}
+S={...S,voice:m.voice,top:m.top,log,pieces:list.sort((a,b)=>a.n-b.n).map(x=>({...x.r,ink:ink[x.r.id]||{}}))}}
+async function push(){if(!ready)return;if(busy){again=true;return}busy=true;status('Saving to your account…');
+try{const o=flat();for(const[k,v]of Object.entries(o))if(sent[k]!==v){await col.doc(k).set({j:v});sent[k]=v;keepSent()}
+for(const k of Object.keys(sent))if(!(k in o)){await col.doc(k).delete();delete sent[k];keepSent()}
+await uploadWaiting();status('Saved to your account.')}catch{status('Could not save to your account. Your changes are kept on this device.')}
+busy=false;if(again){again=false;push()}}
+async function uploadWaiting(){let changed=false;
+for(const p of S.pieces)if(p.score&&!p.asset&&files){const f=await getA(pdfKey(p));if(f)try{p.asset=(await files.upload(f,{type:'application/pdf'})).id;changed=true}catch{}}
+for(const e of S.log)if(e.audio&&!e.cloud){const b=await getA(e.id);if(b&&b.size<=4e6){await putCloudAudio(e.id,b);e.cloud=1;changed=true}}
+if(changed){store();again=true}}
+const audioCol=()=>col.doc('meta').collection('audio');
+async function putCloudAudio(id,b){const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)}),d=url.slice(url.indexOf(',')+1),N=Math.ceil(d.length/18e4);
+for(let i=0;i<N;i++)await audioCol().doc(id+'_'+i).set({d:d.slice(i*18e4,(i+1)*18e4),n:N,type:b.type})}
+async function getCloudAudio(id){if(!col)return;try{const a=(await audioCol().doc(id+'_0').get()).data();if(!a)return;let d=a.d;for(let i=1;i<a.n;i++)d+=(await audioCol().doc(id+'_'+i).get()).data().d;
+const b=new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:a.type});putA(id,b);return b}catch{}}
+async function pull(){if(!col)return;try{const snap=await col.get();if(snap.metadata.fromCache&&!snap.docs.length)return;
+const there={};snap.docs.forEach(d=>there[d.id]=d.data().j);const mine=flat(),out={...mine};
+if(there.meta){for(const k of new Set([...Object.keys(there),...Object.keys(mine)])){const untouched=sent[k]===undefined||mine[k]===sent[k];
+if(k in there){if(untouched)out[k]=there[k]}else if(sent[k]!==undefined&&mine[k]===sent[k]&&!snap.metadata.fromCache)delete out[k]}
+sent=there;keepSent();unflat(out);store()}
+const first=!ready;ready=true;if(there.meta||HAD)await push();else status('Your changes will be saved to your account.');
+if(first||!document.activeElement?.matches('input,textarea,select'))if(!drawing&&!editing&&!take&&!rec)render()}catch{status('Could not reach your account. Changes are kept on this device.')}}
+async function connect(){booted=true;try{const c=window.claude;if(!c?.use)throw 0;const db=await c.use('db'),user=await c.use('user'),uid=await user?.id();if(!db||!uid)throw 0;
+files=await c.use('assets');col=db.collection('data/users/'+uid);await pull()}catch{status('Saved on this device only.')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!busy)pull()});
+let armed;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){if($('pf')&&$('pf').checkValidity())savePiece();rec?.stop();full=false;tab=d.tab;editing=null;render()}
+else if(d.ed!==undefined){if(d.goEdit){full=false;tab='My music'}editing=d.ed||null;render();scrollTo(0,0)}
+else if(d.study){sp=d.study;tab='Study';render();scrollTo(0,0)}
+else if(d.score){sp=d.score;pg=1;tab='Score';render();scrollTo(0,0)}
+else if(d.row)$('rows').insertAdjacentHTML('beforeend',secRow({name:'',note:'',st:0}))
+else if(d.rm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to remove'}else b.closest('.sr').remove()}
+else if(d.st!==undefined){const x=piece(d.p).sections[d.st];x.st=(x.st+1)%3;xp=d.p;save();b.textContent=STAT[x.st];b.className='st'+x.st;const m=b.closest('details')?.querySelector('summary');if(m){const l=piece(d.p).sections;m.textContent=`Section notes (${l.filter(y=>y.st==2).length} of ${l.length} solid)`}}
+else if(d.tool){tool=tool===d.tool?'':d.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));$('ink').style.touchAction=tool?'none':'auto'}
+else if(d.unpdf){if(b.dataset.sure!==sp){b.dataset.sure=sp;b.textContent='Press again to remove it and its markups';return}const p=piece(sp);delA(pdfKey(p));if(p.asset)files?.delete(p.asset).catch(()=>{});delete p.asset;delete p.score;p.ink={};hist={};pdf=pdfFor=null;pg=1;save();render()}
+else if(d.undo)step('u','r')
+else if(d.redo)step('r','u')
+else if(d.full)setFull(!full)
+else if(d.notes){notes=!notes;$('work').classList.toggle('nonotes',!notes);b.setAttribute('aria-pressed',notes);fit()}
+else if(d.go){pg=+d.go;sheet()}
+else if(d.pg){pg+=+d.pg;sheet()}
+else if(d.add){const x=CAT.find(c=>c.title===d.add);S.pieces.push({...x,id:'p'+Date.now(),status:'Learning',notes:''});save();render()}
+else if(b.id==='rec')toggle();
+else if(b.id==='reset'){if(!armed){armed=1;b.textContent='Press again to erase all your changes';return}armed=0;b.textContent='Start over';rec?.stop();S.pieces.forEach(p=>p.asset&&files?.delete(p.asset).catch(()=>{}));S=seed();save();editing=null;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='file'&&t.files[0])preview(t.files[0]);
+if(t.closest('#af')){A={n:Math.min(8,Math.max(1,+$('an').value||1)),langs:+$('al').value||1,max:+$('ax').value||15,must:$('am').value,kind:$('ak').value,era:$('ae').value,learn:$('aw').checked};render()}
+if(t.id==='sg'){sgen=t.value;render()}
+if(t.id==='cmp'){cmp=t.value;render()}
+if(t.id==='sp'){sp=t.value;pg=1;render()}
+if(t.id==='color')color=t.value;
+if(t.id==='pdf'&&t.files[0]){const p=piece(sp),f=t.files[0];if(p.asset)files?.delete(p.asset).catch(()=>{});delete p.asset;p.ver='-'+Date.now();putA(pdfKey(p),f).then(()=>{p.score=f.name;p.ink={};hist={};pg=1;save();render()})}
+if(t.id==='hide'){hide=t.checked;render()}
+if(t.id==='vv'||t.id==='vt'){S.voice=$('vv').value;S.top=$('vt').value;save();render()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;prep(piece(sp)).study[t.dataset.k]=t.value;save()});
+document.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id;
+if(id==='f'){rec?.stop();const x={id:'l'+Date.now(),piece:$('ep').value,feel:+$('ef').value,mins:+$('em').value||0,date:$('ed').value||day(0),note:$('en').value.trim()};if(take){x.audio=1;await putA(x.id,take)}S.log.push(x)}
+else if(id==='pf')savePiece()
+else return;save();render()});
+render();connect();
+</script>
+</body>
+</html>
