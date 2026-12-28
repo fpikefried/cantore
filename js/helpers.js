@@ -20,9 +20,10 @@ export const field = (label, control) => `<label>${label}${control}</label>`;
 export const isMobile =
   /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
 
-// Today's date where the user is, as YYYY-MM-DD.
-export function today() {
+// The date where the user is, as YYYY-MM-DD. Defaults to today.
+export function dateString(daysAgo = 0) {
   const now = new Date();
+  now.setDate(now.getDate() - daysAgo);
   return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 

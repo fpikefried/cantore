@@ -1,6 +1,6 @@
 // The user's saved data, and what is on screen right now.
 import { $ } from './helpers.js';
-import { demoSongs } from './demo-songs.js';
+import { demoSongs, demoSessions } from './demo-songs.js';
 
 const STORAGE_KEY = 'cantore';
 
@@ -8,7 +8,7 @@ const freshData = () => ({
   voice: 'S', // voice type used for suggestions
   top: 'B5', // comfortable top note
   pieces: demoSongs(),
-  log: [], // diary sessions
+  log: demoSessions(), // diary sessions
 });
 
 function load() {

@@ -50,13 +50,13 @@ flowchart LR
 5. **Work on the gaps.** If something is missing, such as a French piece, Cantore says so and suggests songs that would fill the gap. Adding one puts it in the library as **Learning**, and the cycle starts again.
 
 ## A two-minute tour
-The app opens with six demo songs, so there is something to try straight away.
+The app opens with six demo songs and a few sample diary sessions, so there is something to try straight away.
 
 1. **Audition:** the demo songs meet every default requirement except one, a French piece. Look at **Gaps to close**, then scroll to the suggestions that would fill the gap.
 2. **My music:** open **Section notes** on a song and press a progress level to change it.
 3. **Score:** draw on the blank staff paper, or open a PDF from your device. Try full screen and undo.
-4. **Study:** paste in some lyrics and a translation, then turn on **Practice from memory** and try to recall the original.
-5. **Diary:** log a session and watch the chart appear.
+4. **Study:** "Widmung" comes with its German text and a translation. Turn on **Practice from memory**, try to recall the German, then press **Show original**.
+5. **Diary:** see how voice ratings change over time, then log a session of your own.
 6. **See what Ready does:** in **My music**, edit a song and change its status to **Ready**. Then, in **Audition**, untick **Include pieces I'm still learning**. Only the ready song is left, along with the gaps still to close.
 
 **Start over**, at the bottom of the page, resets everything.

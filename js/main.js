@@ -30,6 +30,8 @@ function loadTakes() {
   });
 }
 
+document.addEventListener('takes-shown', loadTakes);
+
 function goTo(tab, { selected = ui.selected, editing = null } = {}) {
   currentTab().onLeave?.();
   Object.assign(ui, { tab, selected, editing });
