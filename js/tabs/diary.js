@@ -24,7 +24,7 @@ function chart() {
   return `<div class="card">
     <h3>How your voice has felt</h3>
     <div class="m">Last ${sessions.length} sessions, from 1 (strained) to 5 (easy and resonant)</div>
-    <svg viewBox="0 0 400 110" width="100%" role="img" aria-label="Voice rating per session">${bars}</svg>
+    <svg viewBox="0 -8 400 118" width="100%" role="img" aria-label="Voice rating per session">${bars}</svg>
   </div>`;
 }
 
