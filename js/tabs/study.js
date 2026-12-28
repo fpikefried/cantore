@@ -1,0 +1,48 @@
+// Study tab: text, IPA, translation and notes, plus practice from memory.
+import { esc, options, field } from '../helpers.js';
+import { data, selectedPiece, save, render } from '../state.js';
+
+let fromMemory = false;
+
+// Keeps the first letter of every word.
+const firstLetters = text => text.replace(/(\p{L})[\p{L}’']*/gu, '$1…');
+
+export const piecePicker = piece =>
+  field(
+    'Piece',
+    `<select id="piece-picker">${options(
+      data.pieces.map(p => [p.id, p.title]),
+      piece.id,
+    )}</select>`,
+  );
+
+const area = (key, label, text) =>
+  field(label, `<textarea data-study-field="${key}" rows="${Math.max(4, text.split('\n').length + 1)}">${esc(text)}</textarea>`);
+
+export function view() {
+  const piece = selectedPiece();
+  if (!piece) return '<p>Add a piece in My music first.</p>';
+  const { text, ipa, tr, note } = piece.study;
+  return `<h2>Study a piece</h2>
+  ${piecePicker(piece)}
+  <label class="gap-top"><input type="checkbox" id="from-memory"${fromMemory ? ' checked' : ''}> Practice from memory (show first letters only)</label>
+  <div class="card gap-top">
+    ${fromMemory ? `<p class="pre memory">${esc(firstLetters(text)) || 'No text yet'}</p>` : area('text', 'Original text', text)}
+    ${area('ipa', 'IPA', ipa)}
+    ${area('tr', 'Translation', tr)}
+    ${area('note', 'Notes', note)}
+  </div>`;
+}
+
+export function onChange(input) {
+  if (input.id !== 'from-memory') return;
+  fromMemory = input.checked;
+  render();
+}
+
+export function onInput(input) {
+  const key = input.dataset.studyField;
+  if (!key) return;
+  selectedPiece().study[key] = input.value;
+  save();
+}
