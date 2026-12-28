@@ -77,9 +77,9 @@ export function view() {
       <button data-notes="1" aria-pressed="${showNotes}">Sections</button>
     </div>
     <div class="row pager">
-      <button data-turn="-1">Previous page</button>
+      <button data-turn="-1" title="Left arrow key">Previous page</button>
       <span class="m" id="page-label" aria-live="polite"></span>
-      <button data-turn="1">Next page</button>
+      <button data-turn="1" title="Right arrow key">Next page</button>
     </div>
     <div class="split">
       ${notesPanel(piece)}
@@ -281,7 +281,19 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     e.shiftKey ? step('redo', 'undo') : step('undo', 'redo');
   }
+  // Left and right arrows turn pages, except in menus and text boxes, which use the arrows themselves.
+  const direction = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  const modified = e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
+  if (direction && !modified && !typing && !e.target.matches('select') && !stroke && getPdf(ui.selected)) {
+    e.preventDefault();
+    turnPage(direction);
+  }
 });
+
+function turnPage(direction) {
+  page += direction;
+  drawPage();
+}
 
 // ---- Full screen. iPhones do not allow true full screen, so the page also fills the window itself.
 
@@ -377,8 +389,9 @@ export function onClick(button) {
     $('work').classList.toggle('nonotes', !showNotes);
     button.setAttribute('aria-pressed', showNotes);
     fitPage();
-  } else if (d.turn || d.go) {
-    page = d.go ? +d.go : page + +d.turn;
+  } else if (d.turn) turnPage(+d.turn);
+  else if (d.go) {
+    page = +d.go;
     drawPage();
   } else if (d.replace) answerReplacement(d.replace === 'yes');
   else if (d.removePdf) {

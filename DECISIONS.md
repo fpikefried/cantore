@@ -23,3 +23,4 @@ What we chose and why, newest step last.
 - **Voice chart label fixed.** The "5" above the tallest bar was cut off in the prototype.
 - **README written for employers,** with screenshots that use sample data.
 - **Phone recording made sturdier.** Takes are stored as plain bytes, because iPhones can fail to play stored audio files. Each device records in its own default format and quality, and problems are explained in plain words.
+- **Arrow keys turn score pages.** Left and right work in the window and in full screen, but not while a menu or text box is in use, because those need the arrow keys themselves.

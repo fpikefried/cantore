@@ -65,6 +65,7 @@ The app opens with six demo songs, so there is something to try straight away.
 - Open a PDF score, or use blank staff paper to try the tools.
 - Mark it up with a pen in four colors, a highlighter and an eraser, using a mouse, finger or stylus.
 - Undo and redo with buttons, or Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z.
+- Turn pages with buttons or the left and right arrow keys.
 - See a whole page at once, in the window or full screen, with your section notes alongside.
 - Jump from a section to its page in the score.
 
