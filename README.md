@@ -1,23 +1,178 @@
-# cantore
-Cantore brings a singer's repertoire into one place, from opera and art song to musical theatre. Study text, IPA and translations, mark up scores, log how your voice feels and record your practice. When an audition comes up, Cantore suggests which pieces to bring, shows how they contrast and points out what's missing.
+# Cantore
 
-## How it works
-Cantore is plain HTML, CSS and JavaScript, with no build step. Everything a user enters stays in their own browser. PDFs are opened on the device and never uploaded or saved.
+**A practice app for singers, from opera and art song to musical theatre.**
+
+Cantore brings a singer's repertoire into one place. Study text, IPA and translations, mark up scores, log how your voice feels and record your practice. When an audition comes up, Cantore suggests which pieces to bring, shows how they contrast and points out what's missing.
+
+**[Open the app](https://fpikefried.github.io/cantore/)** (no sign-up needed)
+
+![Audition tab, showing a suggested package of five songs and a missing French piece](docs/screenshots/audition.png)
+
+## Contents
+- [The problem](#the-problem)
+- [A two-minute tour](#a-two-minute-tour)
+- [What I built](#what-i-built)
+- [How the audition matcher works](#how-the-audition-matcher-works)
+- [From prototype to web app](#from-prototype-to-web-app)
+- [Product decisions and trade-offs](#product-decisions-and-trade-offs)
+- [How it is built](#how-it-is-built)
+- [Privacy](#privacy)
+- [Testing](#testing)
+- [Known limits and next steps](#known-limits-and-next-steps)
+- [Run it yourself](#run-it-yourself)
+
+## The problem
+A singer preparing a piece works with many separate things: the score, the text and its pronunciation, a translation, notes for each section, recordings, and a sense of how their voice is coping. Auditions add another puzzle. A call might ask for five contrasting pieces in three languages, including one Baroque and one French, and the singer has to work out which songs fit and what they still need to learn.
+
+Cantore connects these. What a singer records while practicing also helps answer the question "what should I bring?"
+
+## A two-minute tour
+The app opens with six demo songs, so there is something to try straight away.
+
+1. **Audition:** the demo songs meet every default requirement except one, a French piece. Look at **Gaps to close**, then scroll to the suggestions that would fill the gap.
+2. **My music:** open **Section notes** on a song and press a progress level to change it.
+3. **Score:** draw on the blank staff paper, or open a PDF from your device. Try full screen and undo.
+4. **Study:** paste in some lyrics, then turn on **Practice from memory**.
+5. **Diary:** log a session and watch the chart appear.
+
+**Start over**, at the bottom of the page, resets everything.
+
+## What I built
+
+### Diary: how practice is going
+- Log a session with the piece, date, minutes sung and notes.
+- Rate how your voice feels, from 1 (strained) to 5 (easy and resonant).
+- Record a take in the browser, or attach an audio file.
+- See the last 10 ratings as a chart, with past sessions below.
+
+![Diary tab, showing the session form, a chart of voice ratings and past sessions](docs/screenshots/diary.png)
+
+### My music: the song library
+- Keep each song's composer, work, language, era, genre, length, top note, tempo, mood and status (Ready or Learning).
+- Break a song into sections with key notes, a score page number and a progress level: To work on, Getting there or Solid.
+- Compare your first and latest recordings of a song to hear your progress.
+- Go straight from a song to its Study or Score page.
+
+![My music tab, showing a song with its sections and progress levels](docs/screenshots/my-music.png)
+
+### Study: the words
+- Keep the original text, IPA pronunciation, translation and notes side by side. Everything saves as you type.
+- **Practice from memory** hides all but the first letter of each word, as a prompt for memorizing.
+
+<img src="docs/screenshots/study-phone.png" alt="Study tab on a phone, with only the first letter of each word showing" width="300">
+
+### Score: the music
+- Open a PDF score, or use blank staff paper to try the tools.
+- Mark it up with a pen in four colors, a highlighter and an eraser, using a mouse, finger or stylus.
+- Undo and redo with buttons, or Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z.
+- See a whole page at once, in the window or full screen, with your section notes alongside.
+- Jump from a section to its page in the score.
+
+![Score tab in full screen, with section notes beside a marked-up page](docs/screenshots/score.png)
+
+### Audition: what to bring
+- Enter what the audition asks for: number of pieces, languages, longest piece, and any required genre, language or era.
+- Get a suggested package from your own songs, and a plain list of any gaps.
+- Check how strongly your songs contrast, with the reasons.
+- See up to four new pieces to consider, chosen from a built-in list of 42 for your voice type and range, each with the reason it was suggested.
+
+## How the audition matcher works
+The matcher uses clear rules rather than AI, so its choices can be explained.
+
+1. **Filter.** Songs over the time limit are left out, as are songs still being learned if the singer chooses.
+2. **Compare.** It tries combinations of the remaining songs and scores each one.
+3. **Choose.** The highest score becomes the suggested package.
+
+| What earns points | Points |
+|---|---|
+| Includes the required language | 50 |
+| Includes the required genre | 45 |
+| Includes the required era | 40 |
+| Each different language, up to the number asked for | 20 |
+| Each song marked Ready | 8 |
+| Each different era or genre | 4 |
+| Each different tempo | 3 |
+| Each different mood or composer | 2 |
+| Each song's recent voice rating (average of its last three sessions) | 1 to 5 |
+
+The audition's requirements count most, then variety, then how ready and comfortable the singer is. To stay fast with a large library, it stops after 60,000 combinations, so with many songs the result is a strong package but not always the best possible one.
+
+**Contrast check** compares language, era, tempo, mood and genre. Three or more differences is a strong contrast, two is some contrast, and fewer is very similar.
+
+The rules are in [`js/audition-rules.js`](js/audition-rules.js).
+
+## From prototype to web app
+I'm a product manager, not a developer. I started with a working prototype in a single file, [`Cantore.html`](Cantore.html), whose account saving only worked inside Claude. I then used it as the specification for a standalone web app, built with Claude Code. I set the requirements, scope and priorities, and I review and merge each step.
+
+**What changed in step 1:**
+- **Works anywhere.** The app no longer depends on Claude to run.
+- **Readable project.** One dense file became small, named files, with one for each tab.
+- **Fixed "Start over".** It used to show one song in the wrong genre and lose every demo song's tempo and mood until the page was reloaded. It also left recordings behind.
+- **Safer markups.** Opening a different PDF used to erase markups without asking. Now it asks first.
+- **Clearer failures.** The app now says so if a change or recording can't be saved.
+- **Sturdier score viewer.** The PDF reader is part of the project instead of being loaded from another website.
+
+## Product decisions and trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| No accounts | Anyone can try the app at once, with no personal data to protect on a server | Data doesn't move between devices |
+| Data stays in the browser | Private, free to run and simple | Clearing browser data erases it |
+| PDFs are not saved | Avoids storing copyrighted sheet music | Scores are reopened each visit, though markups are kept |
+| Rules instead of AI for matching | Results are predictable and can be explained | Less flexible, with a fixed list of suggestions |
+| No framework or build step | What is in GitHub is exactly what runs | May need revisiting if the app grows a lot |
+
+The original plan included email sign-in and a cloud database. I cut both to keep the first version simple. [DECISIONS.md](DECISIONS.md) has the running record.
+
+## How it is built
+Plain HTML, CSS and JavaScript, hosted free on GitHub Pages.
 
 | Where | What |
 |---|---|
-| `index.html`, `css/` | The page and its styles |
+| `index.html`, `css/style.css` | The page and its styles, including dark mode |
 | `js/main.js` | Starts the app and connects the tabs |
 | `js/tabs/` | One file for each tab |
-| `js/state.js`, `js/recordings.js` | Saved data and audio |
-| `js/audition-rules.js` | How audition packages and suggestions are chosen |
-| `vendor/pdfjs/` | Mozilla's PDF.js (Apache 2.0 licence) |
-| `Cantore.html` | The original single-file prototype |
+| `js/audition-rules.js` | Audition packages, gaps, contrast and suggestions |
+| `js/state.js` | Saves and loads the singer's data |
+| `js/recordings.js` | Saves and loads audio |
+| `js/pdf-files.js` | Opens PDFs |
+| `js/sections.js` | The section list shared by My music and Score |
+| `js/demo-songs.js`, `js/catalog.js` | Demo songs and the built-in repertoire list |
+| `js/choices.js`, `js/helpers.js` | Menu options and small shared functions |
+| `vendor/pdfjs/` | Mozilla's PDF.js, used under the Apache 2.0 license |
+| `Cantore.html` | The original prototype, unchanged |
 
-See [DECISIONS.md](DECISIONS.md) for what was chosen and why.
+**Where data is kept:** songs, notes, markups and sessions are in the browser's `localStorage`. Recordings are larger, so they are in `IndexedDB`. An open PDF is only held in memory. Markups are stored relative to the page width, so they line up at any screen size.
 
-To run it on a computer, serve the folder and open http://localhost:8000:
+## Privacy
+- Songs, notes, markups and recordings stay in the visitor's own browser.
+- PDFs are opened on the device and never uploaded.
+- There are no accounts, analytics or advertising, and no secret keys in the code.
+- The only outside request the app makes is to Google Fonts, for its typefaces.
+
+## Testing
+Step 1 was checked with an automated browser run in Chromium at desktop and phone sizes. It covered recording and playback, saving after a reload, every markup tool, undo and redo by keyboard, full screen, reopening and replacing PDFs, "Start over" and page layout. The Audition tab's text was also compared with the prototype's and matched.
+
+Safari, Firefox, Edge and physical phones and tablets have not been fully tested yet.
+
+## Known limits and next steps
+**Limits today**
+- Data stays on one device. Safari may also clear it after about a week without a visit.
+- Songs and diary sessions can't be deleted one at a time yet.
+- Recordings made on one type of device may not play on every other type.
+- Top notes, timings and practice notes are starting points to check with a teacher or score. The voice diary is not medical advice.
+
+**Planned**
+1. An empty library for new visitors, with a button to load the demo songs, and a way to delete songs and sessions.
+2. Reliable recording on iPhone and Android.
+3. A wider desktop layout with a larger score.
+4. Final checks across browsers, phones and tablets.
+
+## Run it yourself
+Download the project, open a terminal in its folder and run:
 
 ```bash
 python3 -m http.server 8000
 ```
+
+Then open http://localhost:8000. Opening `index.html` directly won't work, because browsers block JavaScript modules in loose files.

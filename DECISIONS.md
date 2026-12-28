@@ -18,3 +18,7 @@ What we chose and why, newest step last.
 ## GitHub rules
 - Only the owner merges pull requests.
 - Claude never deletes repositories or changes account settings, and only uses this repository.
+
+## After step 1
+- **Voice chart label fixed.** The "5" above the tallest bar was cut off in the prototype.
+- **README written for employers,** with screenshots that use sample data.
