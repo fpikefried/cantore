@@ -128,6 +128,17 @@ The audition's requirements count most, then variety, then how ready and comfort
 
 The rules are in [`js/audition-rules.js`](js/audition-rules.js).
 
+### Where the song suggestions come from
+New repertoire is suggested from a fixed list of 42 songs built into the app: 14 for soprano, 11 for mezzo-soprano, 9 for tenor and 8 for baritone. Claude drafted the list for the prototype. It is a starting point to prove the idea, and it has not yet been reviewed by a voice teacher or checked against scores.
+
+The app leaves out songs the singer already has, songs over the time limit and songs with a listed top note above their range. It ranks the rest by how well they fill the audition's gaps and shows up to four, with reasons.
+
+- The songs are in Italian, French, German and English, so the list can't fill a gap in another language.
+- It covers opera arias, art songs and musical theatre, but not oratorio, traditional songs, or jazz and pop.
+- Only seven songs have a top note listed. For the others, the app can't tell whether a song sits too high.
+
+The list is in [`js/catalog.js`](js/catalog.js).
+
 ## From prototype to web app
 I'm a product manager, not a developer. I started with a working prototype in a single file, [`Cantore.html`](Cantore.html), whose account saving only worked inside Claude. I then used it as the specification for a standalone web app, built with Claude Code. I set the requirements, scope and priorities, and I review and merge each step.
 
@@ -194,7 +205,8 @@ Safari, Firefox, Edge and physical phones and tablets have not been fully tested
 **Planned**
 1. An empty library for new visitors, with a button to load the demo songs, and a way to delete songs and sessions.
 2. A wider desktop layout with a larger score.
-3. Final checks across browsers, phones and tablets.
+3. A larger song list, reviewed by voice teachers.
+4. Final checks across browsers, phones and tablets.
 
 ## Run it yourself
 Download the project, open a terminal in its folder and run:
