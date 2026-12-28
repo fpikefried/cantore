@@ -281,10 +281,10 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     e.shiftKey ? step('redo', 'undo') : step('undo', 'redo');
   }
-  // Left and right arrows turn pages, except in menus and text boxes, which use the arrows themselves.
+  // Left and right arrows turn pages, even just after using a menu. Up and down still change the menu.
   const direction = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const modified = e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
-  if (direction && !modified && !typing && !e.target.matches('select') && !stroke && getPdf(ui.selected)) {
+  if (direction && !modified && !typing && !stroke && getPdf(ui.selected)) {
     e.preventDefault();
     turnPage(direction);
   }

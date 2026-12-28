@@ -23,4 +23,6 @@ What we chose and why, newest step last.
 - **Voice chart label fixed.** The "5" above the tallest bar was cut off in the prototype.
 - **README written for employers,** with screenshots that use sample data.
 - **Phone recording made sturdier.** Takes are stored as plain bytes, because iPhones can fail to play stored audio files. Each device records in its own default format and quality, and problems are explained in plain words.
-- **Arrow keys turn score pages.** Left and right work in the window and in full screen, but not while a menu or text box is in use, because those need the arrow keys themselves.
+- **Arrow keys turn score pages.** Left and right work in the window and in full screen, even just after choosing an ink color. Up and down still change a selected menu.
+- **Practice from memory now works from the translation.** The singer sees the meaning and recalls the original words, then checks. The usual fields come back when the box is unticked. This replaces showing first letters. Attempts are not marked or saved.
+- **Recording in the app is for computers only.** It was unreliable on phones, so phones and tablets add a voice memo instead.

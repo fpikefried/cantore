@@ -55,7 +55,7 @@ The app opens with six demo songs, so there is something to try straight away.
 1. **Audition:** the demo songs meet every default requirement except one, a French piece. Look at **Gaps to close**, then scroll to the suggestions that would fill the gap.
 2. **My music:** open **Section notes** on a song and press a progress level to change it.
 3. **Score:** draw on the blank staff paper, or open a PDF from your device. Try full screen and undo.
-4. **Study:** paste in some lyrics, then turn on **Practice from memory**.
+4. **Study:** paste in some lyrics and a translation, then turn on **Practice from memory** and try to recall the original.
 5. **Diary:** log a session and watch the chart appear.
 6. **See what Ready does:** in **My music**, edit a song and change its status to **Ready**. Then, in **Audition**, untick **Include pieces I'm still learning**. Only the ready song is left, along with the gaps still to close.
 
@@ -66,7 +66,7 @@ The app opens with six demo songs, so there is something to try straight away.
 ### Diary: how practice is going over time
 - Log a session with the piece, date, minutes sung and notes.
 - Rate how your voice feels, from 1 (strained) to 5 (easy and resonant).
-- Record a take in the browser, or attach an audio file.
+- On a computer, record a take in the browser or attach an audio file. On a phone or tablet, add a voice memo.
 - See the last 10 ratings as a chart, with past sessions below.
 
 ![Diary tab, showing the session form, a chart of voice ratings and past sessions](docs/screenshots/diary.png)
@@ -82,9 +82,9 @@ The app opens with six demo songs, so there is something to try straight away.
 
 ### Study: the words
 - Keep the original text, IPA pronunciation, translation and notes side by side. Everything saves as you type.
-- **Practice from memory** hides all but the first letter of each word, as a prompt for memorizing.
+- **Practice from memory** shows only the translation. The singer recalls the words in the song's own language, then reveals the original to check. It ties the words to their meaning, not just their sound.
 
-<img src="docs/screenshots/study-phone.png" alt="Study tab on a phone, with only the first letter of each word showing" width="300">
+<img src="docs/screenshots/study-phone.png" alt="Study tab on a phone, showing a translation, the singer's attempt and the original German" width="300">
 
 ### Score: the music
 - Open a PDF score, or use blank staff paper to try the tools.
@@ -148,6 +148,7 @@ I'm a product manager, not a developer. I started with a working prototype in a 
 | Data stays in the browser | Private, free to run and simple | Clearing browser data erases it |
 | PDFs are not saved | Avoids storing copyrighted sheet music | Scores are reopened each visit, though markups are kept |
 | Rules instead of AI for matching | Results are predictable and can be explained | Less flexible, with a fixed list of suggestions |
+| Phones add a voice memo instead of recording in the app | In-browser recording was unreliable on phones, and singers already have a voice memo app | An extra step on phones |
 | No framework or build step | What is in GitHub is exactly what runs | May need revisiting if the app grows a lot |
 
 The original plan included email sign-in and a cloud database. I cut both to keep the first version simple. [DECISIONS.md](DECISIONS.md) has the running record.
@@ -188,14 +189,12 @@ Safari, Firefox, Edge and physical phones and tablets have not been fully tested
 - Audition requirements are not saved. They go back to the defaults when the page is reloaded, and an audition can't have a name or date.
 - Data stays on one device. Safari may also clear it after about a week without a visit.
 - Songs and diary sessions can't be deleted one at a time yet.
-- Recordings made on one type of device may not play on every other type.
 - Top notes, timings and practice notes are starting points to check with a teacher or score. The voice diary is not medical advice.
 
 **Planned**
 1. An empty library for new visitors, with a button to load the demo songs, and a way to delete songs and sessions.
-2. Reliable recording on iPhone and Android.
-3. A wider desktop layout with a larger score.
-4. Final checks across browsers, phones and tablets.
+2. A wider desktop layout with a larger score.
+3. Final checks across browsers, phones and tablets.
 
 ## Run it yourself
 Download the project, open a terminal in its folder and run:
