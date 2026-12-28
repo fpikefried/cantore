@@ -30,13 +30,25 @@ async function run(mode, action) {
   });
 }
 
+// Stored as plain bytes, because iPhones can fail to play back a stored Blob.
 // Gives true if the take was stored permanently.
 export async function saveTake(id, blob) {
   inMemory.set(id, blob);
-  return (await run('readwrite', store => store.put(blob, id))) !== undefined;
+  try {
+    const bytes = await blob.arrayBuffer();
+    return (await run('readwrite', store => store.put({ bytes, type: blob.type }, id))) !== undefined;
+  } catch {
+    return false;
+  }
 }
 
-export const getTake = async id => inMemory.get(id) || run('readonly', store => store.get(id));
+export async function getTake(id) {
+  if (inMemory.has(id)) return inMemory.get(id);
+  const saved = await run('readonly', store => store.get(id));
+  // Takes saved by the first version are already Blobs.
+  if (!saved || saved instanceof Blob) return saved;
+  return new Blob([saved.bytes], { type: saved.type });
+}
 
 export function deleteAllTakes() {
   inMemory.clear();
