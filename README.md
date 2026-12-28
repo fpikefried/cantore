@@ -1,8 +1,10 @@
 # Cantore
 
-**A practice app for singers, from opera and art song to musical theatre.**
+**A practice app that helps singers get from learning a song to being ready to audition with it.**
 
-Cantore brings a singer's repertoire into one place. Study text, IPA and translations, mark up scores, log how your voice feels and record your practice. When an audition comes up, Cantore suggests which pieces to bring, shows how they contrast and points out what's missing.
+Cantore gives practice something to work toward. Singers of opera, art song and musical theatre can study the words, mark up the score, log each session and track every section of a piece until it is solid. When a piece is ready, they mark it **Ready**.
+
+The Audition tab builds on that work. It takes what an audition asks for, suggests the strongest package from the singer's own songs, favors the ones that are ready, and shows which gaps to work on next.
 
 **[Open the app](https://fpikefried.github.io/cantore/)** (no sign-up needed)
 
@@ -10,6 +12,7 @@ Cantore brings a singer's repertoire into one place. Study text, IPA and transla
 
 ## Contents
 - [The problem](#the-problem)
+- [From learning to ready](#from-learning-to-ready)
 - [A two-minute tour](#a-two-minute-tour)
 - [What I built](#what-i-built)
 - [How the audition matcher works](#how-the-audition-matcher-works)
@@ -24,7 +27,27 @@ Cantore brings a singer's repertoire into one place. Study text, IPA and transla
 ## The problem
 A singer preparing a piece works with many separate things: the score, the text and its pronunciation, a translation, notes for each section, recordings, and a sense of how their voice is coping. Auditions add another puzzle. A call might ask for five contrasting pieces in three languages, including one Baroque and one French, and the singer has to work out which songs fit and what they still need to learn.
 
-Cantore connects these. What a singer records while practicing also helps answer the question "what should I bring?"
+It is also hard to see progress. Practice can feel like repetition when it isn't clear which parts have improved, which still need work, or whether a piece is ready to perform.
+
+Cantore connects these. It answers three questions: **How is this piece coming along? Is it ready? Does it get me closer to the audition I want?**
+
+## From learning to ready
+
+```mermaid
+flowchart LR
+  A[Practice<br/>study, mark up, record] --> B[Track progress<br/>sections and voice ratings]
+  B --> C[Mark the piece Ready]
+  C --> D[Match it to an audition]
+  D --> E[See the gaps]
+  E --> F[Learn something new]
+  F --> A
+```
+
+1. **Practice.** A new piece starts as **Learning**. The singer studies the words, marks up the score and logs sessions in the diary.
+2. **See progress.** Each section moves from **To work on** to **Getting there** to **Solid**, and the song shows a count such as "3 of 4 solid". Voice ratings show how singing has felt over time, and the first and latest recordings can be played one after the other.
+3. **Decide it's ready.** The singer changes the piece from **Learning** to **Ready**. This is their decision, not an automatic score, because being ready to perform is a judgment for the singer and their teacher.
+4. **Match it to an audition.** Ready pieces are favored in the suggested package, and so are pieces that have recently felt comfortable to sing. Unticking **Include pieces I'm still learning** shows what the singer could bring today.
+5. **Work on the gaps.** If something is missing, such as a French piece, Cantore says so and suggests songs that would fill the gap. Adding one puts it in the library as **Learning**, and the cycle starts again.
 
 ## A two-minute tour
 The app opens with six demo songs, so there is something to try straight away.
@@ -34,12 +57,13 @@ The app opens with six demo songs, so there is something to try straight away.
 3. **Score:** draw on the blank staff paper, or open a PDF from your device. Try full screen and undo.
 4. **Study:** paste in some lyrics, then turn on **Practice from memory**.
 5. **Diary:** log a session and watch the chart appear.
+6. **See what Ready does:** in **My music**, edit a song and change its status to **Ready**. Then, in **Audition**, untick **Include pieces I'm still learning**. Only the ready song is left, along with the gaps still to close.
 
 **Start over**, at the bottom of the page, resets everything.
 
 ## What I built
 
-### Diary: how practice is going
+### Diary: how practice is going over time
 - Log a session with the piece, date, minutes sung and notes.
 - Rate how your voice feels, from 1 (strained) to 5 (easy and resonant).
 - Record a take in the browser, or attach an audio file.
@@ -47,9 +71,10 @@ The app opens with six demo songs, so there is something to try straight away.
 
 ![Diary tab, showing the session form, a chart of voice ratings and past sessions](docs/screenshots/diary.png)
 
-### My music: the song library
-- Keep each song's composer, work, language, era, genre, length, top note, tempo, mood and status (Ready or Learning).
-- Break a song into sections with key notes, a score page number and a progress level: To work on, Getting there or Solid.
+### My music: progress on every song
+- Keep each song's composer, work, language, era, genre, length, top note, tempo and mood.
+- Mark each song **Learning** or **Ready**. The label shows in the library and in audition packages.
+- Break a song into sections with key notes, a score page number and a progress level: To work on, Getting there or Solid. Each song shows how many of its sections are solid.
 - Compare your first and latest recordings of a song to hear your progress.
 - Go straight from a song to its Study or Score page.
 
@@ -71,9 +96,10 @@ The app opens with six demo songs, so there is something to try straight away.
 
 ![Score tab in full screen, with section notes beside a marked-up page](docs/screenshots/score.png)
 
-### Audition: what to bring
+### Audition: what you're working toward
 - Enter what the audition asks for: number of pieces, languages, longest piece, and any required genre, language or era.
-- Get a suggested package from your own songs, and a plain list of any gaps.
+- Get a suggested package from your own songs, with each one labeled Ready or Learning, and a plain list of any gaps.
+- Include songs you're still learning to plan ahead, or leave them out to see what you could bring today.
 - Check how strongly your songs contrast, with the reasons.
 - See up to four new pieces to consider, chosen from a built-in list of 42 for your voice type and range, each with the reason it was suggested.
 
@@ -117,6 +143,7 @@ I'm a product manager, not a developer. I started with a working prototype in a 
 
 | Decision | Why | What it costs |
 |---|---|---|
+| The singer decides when a piece is Ready | Readiness is a judgment, not a formula | Solid sections and good ratings don't change the status automatically |
 | No accounts | Anyone can try the app at once, with no personal data to protect on a server | Data doesn't move between devices |
 | Data stays in the browser | Private, free to run and simple | Clearing browser data erases it |
 | PDFs are not saved | Avoids storing copyrighted sheet music | Scores are reopened each visit, though markups are kept |
@@ -158,6 +185,7 @@ Safari, Firefox, Edge and physical phones and tablets have not been fully tested
 
 ## Known limits and next steps
 **Limits today**
+- Audition requirements are not saved. They go back to the defaults when the page is reloaded, and an audition can't have a name or date.
 - Data stays on one device. Safari may also clear it after about a week without a visit.
 - Songs and diary sessions can't be deleted one at a time yet.
 - Recordings made on one type of device may not play on every other type.
